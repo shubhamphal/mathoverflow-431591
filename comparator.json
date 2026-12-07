@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow431591.coherent_and_regular_coherent_foundations",
+    "Mathoverflow431591.tensorRing_universal_and_invariance",
+    "Mathoverflow431591.tensorRing_left_stably_coherent",
+    "Mathoverflow431591.tensorRing_globalDim_and_left_stably_regular_coherent",
+    "Mathoverflow431591.tensorRing_two_sided_projective_regular_coherent",
+    "Mathoverflow431591.tensorRing_emerton_two_sided_stably_regular_coherent",
+    "Mathoverflow431591.non_noetherian_stably_regular_coherent_separations",
+    "Mathoverflow431591.surfaceEndo_disproves_right_regular_coherence",
+    "Mathoverflow431591.planar_toric_non_right_coherence_and_sharpness",
+    "Mathoverflow431591.curveRankTwo_disproves_right_regular_coherence",
+    "Mathoverflow431591.field_image_two_sided_stably_regular_coherent",
+    "Mathoverflow431591.idempotent_flat_retraction_stably_regular_coherent",
+    "Mathoverflow431591.dedekind_rank_one_unconditional_regular_coherent",
+    "Mathoverflow431591.ufd_gcd_stabilization_of_right_coherent",
+    "Mathoverflow431591.monomialEndo_flat_iff_generalized_perm",
+    "Mathoverflow431591.blowup_graded_right_coherence_dichotomy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

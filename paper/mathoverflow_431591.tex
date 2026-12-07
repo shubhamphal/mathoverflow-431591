@@ -1,0 +1,675 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,hypertexnames=false,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\leandecl}[1]{\begingroup\let\leandus\_\renewcommand{\_}{\leandus\penalty200\relax}\texttt{#1}\endgroup}
+
+\begin{document}
+
+\title[Regular Coherence of Tensor Algebras]{Regular Coherence of Tensor Algebras}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 16E60, 16S36; Secondary 13D05, 16E10, 16S80, 18G10}
+\keywords{Tensor algebra, skew polynomial ring, coherent ring, regular coherent ring, stable coherence, graded coherence, global dimension, flat bimodule, Dedekind domain, toric endomorphism, formal verification}
+
+\begin{abstract}
+Let $R$ be an associative unital ring and let $M$ be an $(R,R)$-bimodule with tensor algebra $T_R(M) = \bigoplus_{n \ge 0} M^{\otimes_R n}$. Addressing MathOverflow question 431591 of Willie C on when $T_R(M)$ is regular coherent (coherent with every finitely presented module admitting a finite resolution by finitely generated projective modules), this paper establishes a chiral structure theory together with sharp positive and negative regimes for coherence, stable coherence, graded coherence, global dimension, and regular coherence of $T_R(M)$. Whenever $M$ is projective as a right $R$-module (of arbitrary rank and with unrestricted left $R$-action), $T_R(M)$ satisfies both $\mathrm{l.gldim}(T_R(M)) \le \mathrm{l.gldim}(R) + 1$ and $\mathrm{r.gldim}(T_R(M)) \le \mathrm{r.gldim}(R) + 1$, and when $R$ is left Noetherian, $T_R(M)$ is unconditionally left coherent and left stably coherent (hence left stably regular coherent when $\mathrm{l.gldim}(R) < \infty$). If moreover $R$ is right Noetherian and $M$ is either left projective of arbitrary rank or right finitely generated and left flat, then $T_R(M)$ is two-sided stably coherent, and two-sided stably regular coherent whenever both global dimensions of $R$ are finite; this yields characteristic-free and Frobenius families of two-sided stably regular coherent integral domains of exact left and right global dimension $2$ that are neither left nor right Noetherian. Conversely, two-sided regular coherence fails already over smooth affine domains over any field $k$: on $k[X_0, X_1]$ with $\sigma(X_0) = X_0^2$, $\sigma(X_1) = X_0 X_1$ (and for upper-triangular and symmetric toric endomorphisms, with sharp exponent threshold), the rank-$1$ skew polynomial domain $k[X_0, X_1][t;\sigma]$ is left stably regular coherent of exact left and right global dimension $3$ yet fails graded right coherence, right coherence, and regular coherence; on $k[X]$, a $k$-central indecomposable right-free rank-$2$ bimodule gives a tensor algebra of exact left and right global dimension $2$ failing graded right coherence and right coherence. Beyond left flatness, $R[t;\sigma]$ is two-sided stably regular coherent for all field-image endomorphisms and idempotent flat retractions of commutative regular Noetherian rings, and unconditionally for every endomorphism of a Dedekind domain. A unique-factorization gcd-stabilization obstruction, a generalized-permutation characterization of flat monomial maps, and a sharp $d = 2$ versus $d \ge 3$ graded right coherence dichotomy for affine origin blow-ups complete the picture.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Problem statement, definitions, and chiral convention}
+
+On October 1, 2022 (revised October 7, 2022), Willie C posed MathOverflow question 431591~\cite{wil22}: given an associative unital ring $R$ (such as a smooth commutative algebra over a field) and an $(R,R)$-bimodule $M$ that is finitely generated and projective on one side, determine when the tensor algebra
+
+\begin{equation}\label{eq:1}
+T_R(M) = \bigoplus_{n=0}^{\infty} M^{\otimes_R n}
+= R \oplus M \oplus (M \otimes_R M) \oplus (M \otimes_R M \otimes_R M) \oplus \dotsb
+\end{equation}
+
+is two-sided regular coherent. Throughout this paper, all rings are associative and unital and all modules and ring homomorphisms are unital. A ring $S$ is \emph{left coherent} if every finitely generated left ideal of $S$ is finitely presented as a left $S$-module, \emph{right coherent} if the opposite ring $S^{\mathrm{op}}$ is left coherent, and \emph{coherent} if $S$ is both left and right coherent (Chase~\cite{cha60}, Glaz~\cite{gla89}, Soublin~\cite{sou70}). Following Gersten~\cite{ger74} and Waldhausen~\cite{wal78} (see also Braunling~\cite{bra20}), $S$ is \emph{left regular coherent} if $S$ is left coherent and every finitely presented left $S$-module admits a finite resolution
+
+\begin{equation}\label{eq:2}
+0 \longrightarrow P_n \longrightarrow P_{n-1} \longrightarrow \dotsb
+\longrightarrow P_0 \longrightarrow N \longrightarrow 0
+\end{equation}
+
+by finitely generated projective left $S$-modules, \emph{right regular coherent} if $S^{\mathrm{op}}$ is left regular coherent, and \emph{regular coherent} if $S$ is both left and right regular coherent. For any ring $S$ and index type $J$, let $S[X_j : j \in J]$ denote the monoid algebra over $S$ of the free commutative monoid $\bigoplus_{j \in J} \mathbb{N}$, whose indeterminates $X_j$ commute with one another and with all elements of $S$. A ring $S$ is \emph{left stably coherent} (or \emph{left stably regular coherent}) if $S[X_j : j \in J]$ is left coherent (or left regular coherent) for every finite set $J$, with the corresponding right and two-sided definitions via $S^{\mathrm{op}}$; by Waldhausen~\cite{wal78}, stable regular coherence ensures homotopy invariance of algebraic $K$-theory. Left and right global dimensions are denoted by $\mathrm{l.gldim}(S)$ and $\mathrm{r.gldim}(S)$; writing $\mathrm{l.gldim}(S) = g$ for an integer $g \ge 0$ means $\mathrm{l.gldim}(S) \le g$ and ($g = 0$ or $\mathrm{l.gldim}(S) \not\le g - 1$), and analogously for $\mathrm{r.gldim}(S) = g$.
+
+As noted in~\cite{wil22}, $T_R(M)$ need not be Noetherian even when $R$ is smooth and commutative over a field $k$: the free algebra $k\langle x, y \rangle = T_k(k^2)$ is neither left nor right Noetherian yet is coherent of global dimension $1$~\cite{ber78,cho73,ger74}, and for a rank-$1$ bimodule with distinct left and right $R$-actions, $T_R(M)$ is a skew polynomial ring that likewise fails to be Noetherian in general~\cite{goo04}. Adopting right projectivity of $M$ as the standing one-sided hypothesis, associate to each ring endomorphism $\sigma : R \to R$ the endomorphism $(R,R)$-bimodule $M_{\sigma} = {}_{\sigma} R_R$, whose underlying additive group is $R$ with actions
+
+\begin{equation}\label{eq:3}
+r \cdot m = \sigma(r) m, \qquad m \cdot r = m r \qquad (r, m \in R).
+\end{equation}
+
+Thus $M_{\sigma}$ is free of rank $1$ as a right $R$-module with basis $1$, whereas its left $R$-module structure is restriction of scalars along $\sigma$. Its tensor algebra $T_R(M_{\sigma})$ is the skew polynomial ring $R[t;\sigma]$ subject to the commutation law
+
+\begin{equation}\label{eq:4}
+r t = t \sigma(r) \qquad (r \in R),
+\end{equation}
+
+whose elements admit unique right-coefficient expansions $\sum_{n \ge 0} t^n r_n$ ($r_n \in R$, finitely many nonzero) with multiplication $(t^m a)(t^n b) = t^{m+n} \sigma^n(a) b$~\cite{goo04}. Because $T_R(M)^{\mathrm{op}} \cong T_{R^{\mathrm{op}}}(M^{\mathrm{op}})$, all results translate verbatim to left-projective bimodules by interchanging left and right: under (3)--(4), \emph{left} coherence of $T_R(M)$ is automatic for right-projective $M$, while \emph{right} coherence is the nontrivial side.
+
+Write $\iota_0 : R \to T_R(M)$ and $\iota_1 : M \to T_R(M)$ for the canonical inclusions of degrees $0$ and $1$, and write $T_R(M)_n$ for the degree-$n$ homogeneous additive subgroup (equal to $\iota_0(R)$ for $n = 0$ and generated by products $\iota_1(m_1) \dotsm \iota_1(m_n)$ for $n \ge 1$). For any ring $S$, $a \in S$, and $f = (f_0, \dotsc, f_{q-1}) \in S^q$, set $a S = \{a x : x \in S\}$, $\mathrm{r.ann}_S(a) = \{x \in S : a x = 0\}$, and
+
+\begin{equation}\label{eq:5}
+\mathrm{r.syz}_S(f)
+= \left\{ (x_0, \dotsc, x_{q-1}) \in S^q : \sum_{j=0}^{q-1} f_j x_j = 0 \right\},
+\end{equation}
+
+viewed as right $S$-modules (that is, left $S^{\mathrm{op}}$-modules). The tensor algebra $T_R(M)$ is \emph{graded right coherent} if $\mathrm{r.syz}_{T_R(M)}(f)$ is finitely generated whenever each $f_j$ belongs to $T_R(M)_{d_j}$ for some degree tuple $(d_0, \dotsc, d_{q-1}) \in \mathbb{N}^q$. For a general (not necessarily commutative) ring $R$, an $(R,R)$-bimodule $M$ is \emph{left flat} if $(-) \otimes_R M$ preserves injectivity of right $R$-linear maps (which coincides with flatness of the left $R$-module $M$ when $R$ is commutative~\cite{lam99}). Over a commutative $k$-algebra $R$, $M$ is *$k$-central* if $c \cdot m = m \cdot c$ for all $c \in k$ and $m \in M$. Over any ring $R$, $M$ is \emph{indecomposable} if $M \ne 0$ and no pair of nonzero sub-bimodules $M_1, M_2 \subseteq M$ satisfies $M_1 \cap M_2 = 0$ and $M_1 + M_2 = M$. In a commutative ring $R$, $g \in R$ is a \emph{greatest common divisor} of $a, b \in R$ if $g \mid a$, $g \mid b$, and every common divisor of $a$ and $b$ divides $g$.
+
+\subsection{Relation to the literature and summary of contributions}
+
+Several classical and modern results treat adjacent questions without settling~\cite{wil22} as a whole. For homological dimension, Fields~\cite{fie69,fie70} studied global dimensions of skew polynomial rings, Bergman and Dicks~\cite{ber78} analyzed universal ring constructions and canonical bimodule resolutions, Minamoto~\cite{min18} gave criteria for graded coherence of tensor algebras in connection with higher-dimensional Auslander--Reiten theory, and Chen and Lu~\cite{che20} and Di, Liang, Song, and Tang~\cite{di25} studied Gorenstein homological properties and modules over tensor rings (with general homological and module-theoretic background in Goodearl and Warfield~\cite{goo04}, Lam~\cite{lam99}, and Weibel~\cite{wei94}, and hereditary projectivity over Dedekind domains in Kaplansky~\cite{kap58}). For coherence, Chase~\cite{cha60} proved the annihilator-and-intersection characterization, Soublin~\cite{sou70} and Glaz~\cite{gla89} developed the theory of coherent rings and polynomial extensions, Choo, Lam, and Luft~\cite{cho73} established coherence theorems for free algebras and free products, and Emerton~\cite{eme08} proved coherence of skew polynomial rings over commutative Noetherian rings along flat endomorphisms (with characteristic-$p$ and Frobenius flatness phenomena rooted in Kunz~\cite{kun69}, Ma~\cite{ma14}, and Bhatt and Lurie~\cite{bha19}). Gersten~\cite{ger74} and Waldhausen~\cite{wal78} connected coherence and finite global dimension to regular coherence and algebraic $K$-theory, and Braunling~\cite{bra20} studied regular coherence and Frobenius line invariance of algebraic $K$-theory.
+
+This paper unifies and extends these ingredients to resolve~\cite{wil22} along four complementary axes:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item *\emph{Universal chiral regularity and two-sided projective theorem (Theorems 1.1 and 1.2).}* For any ring $R$ and any right-projective $(R,R)$-bimodule $M$ (of arbitrary, possibly infinite rank and with no condition on the left $R$-action), the canonical bimodule resolution yields \emph{both} $\mathrm{l.gldim}(T_R(M)) \le \mathrm{l.gldim}(R) + 1$ and $\mathrm{r.gldim}(T_R(M)) \le \mathrm{r.gldim}(R) + 1$, reducing regular coherence of $T_R(M)$ on each side to coherence alone. When $R$ is left Noetherian, dual right-coordinate degree descent shows that $T_R(M)$ is unconditionally left coherent and left stably coherent, hence left stably regular coherent when $\mathrm{l.gldim}(R) < \infty$ (via the noncommutative Hilbert syzygy bound). When $R$ is two-sided Noetherian and $M$ is projective on both sides (of arbitrary rank), $T_R(M)$ is two-sided stably coherent, and two-sided stably regular coherent under finite left and right global dimensions of $R$.
+\item *\emph{General noncommutative flat theorem and non-Noetherian separations (Theorem~\ref{thm:flat}).}* Building on Emerton's flatness principle~\cite{eme08}, if $R$ is right Noetherian and $M$ is right finitely generated and left flat (with no left-finiteness hypothesis), a two-layer presentation of truncated right ideals proves that $T_R(M)$ is right coherent and right stably coherent; if $R$ is also left Noetherian and $M$ is right projective with finite left and right global dimensions of $R$, then $T_R(M)$ is two-sided stably regular coherent. This produces non-Noetherian (neither left nor right Noetherian) two-sided stably regular coherent integral domains of exact left and right global dimension $2$ in both the characteristic-free left-finite regime ($k[X][t; X \mapsto X^e]$, $e \ge 2$) and the non-left-finite imperfect Frobenius regime ($\mathbb{F}_p(u_0, u_1, \dotsc)[X][t; \mathrm{Frob}_p]$, reflecting Kunz~\cite{kun69}).
+\item *\emph{Disproofs on smooth surfaces and smooth curves, and exact global dimensions (Theorem~\ref{thm:counter}).}* Without a condition on the left $R$-action, two-sided regular coherence fails over smooth affine domains over every field $k$, even for $k$-central indecomposable right-free bimodules: in rank $1$ on the affine plane $k[X_0, X_1]$ via $\sigma(X_0) = X_0^2$, $\sigma(X_1) = X_0 X_1$, the infinite upper-triangular family $\sigma_{a,b,c}(X_0) = X_0^a$, $\sigma_{a,b,c}(X_1) = X_0^b X_1^c$ ($a > c \ge 1$, $b \ge 1$) at exponent $m = \lfloor b/(a-c) \rfloor + 1$ (with sharpness at $(2, 2, 1)$, where $X_0 T \cap X_1 T$ is finitely generated while $X_0^3 T \cap X_1 T$ is not), and the symmetric toric map $\sigma_{\mathrm{sym}}(X_0) = X_0^2 X_1$, $\sigma_{\mathrm{sym}}(X_1) = X_0 X_1^2$; and in rank $2$ on the affine line $k[X]$ via the nilpotent Jordan bimodule $X \cdot e_1 = 0$, $X \cdot e_2 = e_1 X$, where $\mathrm{r.ann}_T(X)$ is not finitely generated. In every case $T_R(M)$ is left stably regular coherent of exact left and right global dimension $\dim(R) + 1$ (proved via minimal free Koszul mapping cones), yet fails graded right coherence, right coherence, and regular coherence.
+\item *\emph{Non-flat positive classes, unconditional Dedekind theorem, and toric/blow-up boundary (Theorems 1.5, 1.6, and 1.7).}* Left flatness of $M$ is strictly not necessary for two-sided stable regular coherence: every endomorphism $\sigma$ of a commutative Noetherian ring $R$ with field image $\sigma(R)$ (with no surjectivity assumption on $\sigma|_{\sigma(R)}$, witnessed by the Frobenius augmentation $\alpha_p$ on $\mathbb{F}_p(u)[X]$) and every idempotent endomorphism $\sigma^2 = \sigma$ with $R$ flat over $\sigma(R)$ (witnessed by all coordinate projections $\pi_{d,r}$ on $k[X_0, \dotsc, X_{d-1}]$ for $0 \le r < d$) yield two-sided stably coherent $R[t;\sigma]$. Combining Theorem~\ref{thm:flat}(1), Theorem~\ref{thm:nonflat}(1), and Kaplansky's theorem~\cite{kap58} shows that over \emph{every} Dedekind domain $R$ and for \emph{every} ring endomorphism $\sigma : R \to R$, the skew polynomial ring $R[t;\sigma]$ is unconditionally two-sided stably regular coherent of left and right global dimension at most $2$ (sharp in both Krull dimension and rank by Theorem~\ref{thm:counter}). For injective endomorphisms of a unique factorization domain, graded right coherence forces asymptotic gcd-stabilization; for monomial endomorphisms $\sigma_A$ on $k[X_0, \dotsc, X_{d-1}]$, left flatness is equivalent to $A$ being a generalized permutation matrix with positive entries; and for the injective non-flat affine origin blow-up $\sigma_{\mathrm{bl},d}$ ($d \ge 2$), the skew polynomial domain $T_d = k[X_0, \dotsc, X_{d-1}][t; \sigma_{\mathrm{bl},d}]$ is graded right coherent if and only if $d = 2$ (yielding asymptotic gcd-stabilization for all nonzero pairs in $k[X_0, X_1]$, whereas $X_1 T_d \cap X_2 T_d$ fails to be finitely generated for every $d \ge 3$). Whether the ungraded algebra $T_2 = k[X_0, X_1][t; \sigma_{\mathrm{bl},2}]$ is also right coherent for arbitrary inhomogeneous syzygies remains open.
+\end{enumerate}
+
+\subsection{Statements of the main results}
+
+The seven theorems below state the sixteen exported theorems formally verified in \texttt{Mathoverflow431591.lean}.
+
+\begin{theorem}[Coherence criteria, Gersten--Waldhausen regularity, and tensor algebra foundations]\label{thm:found}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item A ring $S$ is right coherent if and only if the right annihilator $\mathrm{r.ann}_S(a)$ is finitely generated for every $a \in S$ and $I \cap J$ is finitely generated for all finitely generated right ideals $I, J$ of $S$, and if and only if $\mathrm{r.syz}_S(f)$ is finitely generated for every $q \ge 0$ and $f \in S^q$. Over a left coherent ring $S$, every finitely generated submodule of a finitely presented left $S$-module is finitely presented. Every left Noetherian ring is left coherent. When $S$ is left coherent with $\mathrm{l.gldim}(S) \le g$, it is left regular coherent; if $S$ is coherent with $\mathrm{l.gldim}(S) \le g_1$ and $\mathrm{r.gldim}(S) \le g_2$, then $S$ is regular coherent.
+\item For every ring $R$ and $(R,R)$-bimodule $M$, $(T_R(M), \iota_0, \iota_1)$ satisfies the universal property of the tensor algebra (unique extension of every ring map $f_0 : R \to S$ and additive map $f_1 : M \to S$ obeying $f_1(r \cdot m) = f_0(r) f_1(m)$ and $f_1(m \cdot r) = f_1(m) f_0(r)$), characterizes $T_R(M)$ up to ring isomorphism, has injective $\iota_0$, and is graded right coherent whenever it is right coherent. Coherence, stable coherence, regular coherence, and stable regular coherence are invariant under ring isomorphism.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal chiral regularity and two-sided projective theorem]\label{thm:chiral}
+Let $R$ be any ring and let $M$ be any $(R,R)$-bimodule that is projective as a right $R$-module (of arbitrary, possibly infinite rank and unrestricted left $R$-action).
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $R$ is left Noetherian, then $T_R(M)$ is left coherent and left stably coherent.
+\item For all $g, n \ge 0$, assuming $\mathrm{l.gldim}(R) \le g$ gives $\mathrm{l.gldim}(T_R(M)) \le g + 1$ and furthermore $\mathrm{l.gldim}(T_R(M)[X_0, \dotsc, X_{n-1}]) \le g + 1 + n$, while $\mathrm{r.gldim}(R) \le g$ implies $\mathrm{r.gldim}(T_R(M)) \le g + 1$. In particular, if $R$ is left Noetherian and $\mathrm{l.gldim}(R) \le g$, then $T_R(M)$ is unconditionally left regular coherent and left stably regular coherent.
+\item If $R$ is both left and right Noetherian and $M$ is projective both as a left $R$-module and as a right $R$-module (of arbitrary rank on each side), then $T_R(M)$ is coherent and stably coherent; if moreover $\mathrm{l.gldim}(R) \le g_1$ and $\mathrm{r.gldim}(R) \le g_2$, then $T_R(M)$ is regular coherent and stably regular coherent with $\mathrm{l.gldim}(T_R(M)) \le g_1 + 1$ and $\mathrm{r.gldim}(T_R(M)) \le g_2 + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[General flat theorem and non-Noetherian two-sided separations]\label{thm:flat}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $R$ is right Noetherian (not necessarily commutative) and $M$ is a right finitely generated, left flat $(R,R)$-bimodule, then $T_R(M)$ is right coherent and right stably coherent. If in addition $R$ is left Noetherian, $M$ is right projective, $\mathrm{l.gldim}(R) \le g_1$, and $\mathrm{r.gldim}(R) \le g_2$, then $T_R(M)$ is coherent, stably coherent, regular coherent, and stably regular coherent. Over a commutative ring $R$, left flatness agrees with flatness of the left $R$-module $M$; thus for $R$ commutative Noetherian with $\mathrm{l.gldim}(R) \le g$ and $M$ right finitely generated projective and left flat, $T_R(M)$ is regular coherent and stably regular coherent with $\mathrm{l.gldim}(T_R(M)) \le g + 1$ and $\mathrm{r.gldim}(T_R(M)) \le g + 1$.
+\item For every field $k$ and integer $e \ge 2$, the $k$-algebra endomorphism $\sigma_e : k[X] \to k[X]$, $\sigma_e(X) = X^e$, has $M_{\sigma_e}$ flat and finitely generated on the left, and $k[X][t;\sigma_e]$ is a stably regular coherent integral domain with $\mathrm{l.gldim}(k[X][t;\sigma_e]) = \mathrm{r.gldim}(k[X][t;\sigma_e]) = 2$ that is neither left Noetherian nor right Noetherian.
+\item For every prime $p$, setting $F_p = \mathrm{Frac}(\mathbb{F}_p[u_0, u_1, \dotsc])$, the Frobenius endomorphism $\varphi_p : F_p[X] \to F_p[X]$, $\varphi_p(f) = f^p$, has $M_{\varphi_p}$ flat yet not finitely generated on the left, and $F_p[X][t;\varphi_p]$ is a stably regular coherent integral domain with $\mathrm{l.gldim}(F_p[X][t;\varphi_p]) = \mathrm{r.gldim}(F_p[X][t;\varphi_p]) = 2$ that is neither left Noetherian nor right Noetherian.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Disproofs on smooth surfaces and smooth curves, with sharp toric threshold]\label{thm:counter}
+Let $k$ be any field.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item On the smooth Noetherian $k$-algebra $R = k[X_0, X_1]$, the injective $k$-algebra endomorphism $\sigma(X_0) = X_0^2$, $\sigma(X_1) = X_0 X_1$ defines a $k$-central indecomposable bimodule $M_{\sigma}$ that is free of rank $1$ on the right and not flat on the left; $T = R[t;\sigma]$ is a left stably regular coherent integral domain with $\mathrm{l.gldim}(T) = \mathrm{r.gldim}(T) = 3$, yet $X_0 T \cap X_1 T$ is not finitely generated and $T$ fails graded right coherence, right coherence, and regular coherence. More generally, for all integers $a > c \ge 1$ and $b \ge 1$, the injective non-flat endomorphism $\sigma_{a,b,c}(X_0) = X_0^a$, $\sigma_{a,b,c}(X_1) = X_0^b X_1^c$ yields a domain $T_{a,b,c} = R[t;\sigma_{a,b,c}]$ in which $X_0^m T_{a,b,c} \cap X_1 T_{a,b,c}$ is not finitely generated for $m = \lfloor b/(a-c) \rfloor + 1$, so $T_{a,b,c}$ fails graded right coherence, right coherence, and regular coherence; at $(a, b, c) = (2, 2, 1)$ (where $m = 3$), $X_0 T_{2,2,1} \cap X_1 T_{2,2,1}$ is finitely generated. The symmetric toric endomorphism $\sigma_{\mathrm{sym}}(X_0) = X_0^2 X_1$, $\sigma_{\mathrm{sym}}(X_1) = X_0 X_1^2$ is likewise injective and non-flat and gives a domain $T_{\mathrm{sym}}$ with $\mathrm{l.gldim}(T_{\mathrm{sym}}) = \mathrm{r.gldim}(T_{\mathrm{sym}}) = 3$, non-finitely generated $X_0 T_{\mathrm{sym}} \cap X_1 T_{\mathrm{sym}}$, and failure of graded right coherence, right coherence, and regular coherence.
+\item On the smooth Dedekind domain $R = k[X]$, equip $M = R \oplus R$ with standard right multiplication $(a, b) \cdot q = (a q, b q)$ (right basis $e_1 = (1, 0)$, $e_2 = (0, 1)$) and left action $p \cdot (a, b) = (p_0 a + p_1 X b,\, p_0 b)$ for $p(X) = \sum_{n \ge 0} p_n X^n \in k[X]$ (so $X \cdot e_1 = 0$ and $X \cdot e_2 = e_1 X$). Then $M$ is a $k$-central indecomposable $(R,R)$-bimodule, free of rank $2$ on the right and not flat on the left; $T = T_R(M)$ is left stably regular coherent with $\mathrm{l.gldim}(T) = \mathrm{r.gldim}(T) = 2$, yet $\mathrm{r.ann}_T(X)$ is not finitely generated, $X T$ is not finitely presented as a right $T$-module, and $T$ fails graded right coherence, right coherence, and regular coherence.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Non-necessity of left flatness: field-image maps and idempotent flat retractions]\label{thm:nonflat}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $R$ be a commutative Noetherian ring and $\sigma : R \to R$ a ring endomorphism whose image $\sigma(R)$ is a field (with no surjectivity condition on $\sigma|_{\sigma(R)}$). Then $R[t;\sigma]$ is stably coherent; when $\mathrm{l.gldim}(R) \le g$, the ring $R[t;\sigma]$ is stably regular coherent and satisfies $\mathrm{l.gldim}(R[t;\sigma]) \le g + 1$ and $\mathrm{r.gldim}(R[t;\sigma]) \le g + 1$. Whenever $R$ is an integral domain that is not a field, $M_{\sigma}$ is not left flat. Explicitly, for every prime $p$ and $K_p = \mathrm{Frac}(\mathbb{F}_p[u])$, the endomorphism $\alpha_p : K_p[X] \to K_p[X]$, $\alpha_p(f) = (f(0))^p$, has field image $K_p^p$, is strictly non-surjective as a self-map of $K_p^p$, has non-flat $M_{\alpha_p}$, and yields a stably regular coherent $K_p[X][t;\alpha_p]$ of exact left and right global dimension $2$.
+\item Let $R$ be a commutative Noetherian ring and $\sigma : R \to R$ an idempotent ring endomorphism ($\sigma \circ \sigma = \sigma$) with $R$ flat over $\sigma(R)$. Then $R[t;\sigma]$ is stably coherent, and if $\mathrm{l.gldim}(R) \le g$ then $R[t;\sigma]$ is stably regular coherent with $\mathrm{l.gldim}(R[t;\sigma]) \le g + 1$ and $\mathrm{r.gldim}(R[t;\sigma]) \le g + 1$. Explicitly, for every field $k$ and $0 \le r < d$, the coordinate projection $\pi_{d,r}$ on $R_d = k[X_0, \dotsc, X_{d-1}]$ fixing $X_i$ for $i < r$ and sending $X_i$ to $0$ for $i \ge r$ is idempotent with $R_d$ flat over $\pi_{d,r}(R_d)$ and non-flat $M_{\pi_{d,r}}$, and yields a stably regular coherent $R_d[t;\pi_{d,r}]$ of exact left and right global dimension $d + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional Dedekind rank-$1$ regular coherence theorem]\label{thm:dedekind}
+Let $R$ be any Dedekind domain and $\sigma : R \to R$ any ring endomorphism. Then $\mathrm{l.gldim}(R) \le 1$, the skew polynomial ring $R[t;\sigma]$ is regular coherent and stably regular coherent with $\mathrm{l.gldim}(R[t;\sigma]) \le 2$ and $\mathrm{r.gldim}(R[t;\sigma]) \le 2$, and $M_{\sigma}$ is left flat if and only if either $\sigma$ is injective or $R$ is a field.
+\end{theorem}
+
+\begin{theorem}[UFD gcd-stabilization, monomial flatness, and origin blow-up dichotomy]\label{thm:toric}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $R$ be a unique factorization domain and let $\sigma : R \to R$ be an injective endomorphism. If $R[t;\sigma]$ is graded right coherent (and in particular if it is right coherent), then for all nonzero $a, b \in R$ there exists $N \ge 0$ such that for all $n \ge N$ and every greatest common divisor $g$ of $(\sigma^n(a), \sigma^n(b))$, the image $\sigma(g)$ is a greatest common divisor of $(\sigma^{n+1}(a), \sigma^{n+1}(b))$.
+\item For every field $k$, integer $d \ge 0$, and matrix $A = (A_{i,j}) \in M_d(\mathbb{N})$, let $\sigma_A$ be the $k$-algebra endomorphism of $k[X_0, \dotsc, X_{d-1}]$ defined by $\sigma_A(X_j) = \prod_{i=0}^{d-1} X_i^{A_{i,j}}$. Then $M_{\sigma_A}$ is left flat if and only if there exist a permutation $\pi$ of $\{0, \dotsc, d - 1\}$ and exponents $e_j \ge 1$ with $A_{i,j} = e_j$ for $i = \pi(j)$ and $A_{i,j} = 0$ for $i \ne \pi(j)$, and then $k[X_0, \dotsc, X_{d-1}][t;\sigma_A]$ is a stably regular coherent integral domain of exact left and right global dimension $d + 1$.
+\item For every field $k$ and integer $d \ge 2$, define $\sigma_{\mathrm{bl},d}$ on $R_d = k[X_0, \dotsc, X_{d-1}]$ by $\sigma_{\mathrm{bl},d}(X_0) = X_0$ and $\sigma_{\mathrm{bl},d}(X_i) = X_0 X_i$ for $1 \le i \le d - 1$, and put $T_d = R_d[t;\sigma_{\mathrm{bl},d}]$. Then $\sigma_{\mathrm{bl},d}$ is injective, $M_{\sigma_{\mathrm{bl},d}}$ is not left flat, $T_d$ is a left stably regular coherent integral domain with $\mathrm{l.gldim}(T_d) = \mathrm{r.gldim}(T_d) = d + 1$, and $T_d$ is graded right coherent if and only if $d = 2$. For $d = 2$, every pair of nonzero polynomials in $k[X_0, X_1]$ satisfies asymptotic gcd-stabilization under $\sigma_{\mathrm{bl},2}$; for every $d \ge 3$, $X_1 T_d \cap X_2 T_d$ is not finitely generated and $T_d$ fails right coherence and regular coherence.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:regimes} summarizes the regimes proved in Theorems~\ref{thm:chiral}--\ref{thm:toric} for right-projective bimodules over a regular Noetherian ring $R$ with global dimension $g$.
+
+\begin{table}[htbp]
+\centering
+\caption{Regimes for $T_R(M)$ with $M$ right projective over a regular Noetherian ring $R$ of global dimension $g$; left and right global dimensions coincide in every row.}
+\label{tab:regimes}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & Left flat & Graded right coh. & Two-sided reg.\ coh. & Global dim. \\
+\midrule
+$M$ two-sided projective & Yes & Yes & Yes (stable) & $\le g + 1$ \\
+$M$ left flat, $M_R$ f.g. & Yes & Yes & Yes (stable) & $\le g + 1$ \\
+$k[X][t;\sigma_e]$, $e \ge 2$ & Yes (f.g.) & Yes & Yes (non-Noeth.) & $2$ \\
+$F_p[X][t;\varphi_p]$ & Yes (not f.g.) & Yes & Yes (non-Noeth.) & $2$ \\
+$k[X_0,X_1][t;\sigma_{a,b,c}]$ & No & No & No (left only) & $3$ \\
+$k[X_0,X_1][t;\sigma_{\mathrm{sym}}]$ & No & No & No (left only) & $3$ \\
+$T_{k[X]}(M)$, curve rank $2$ & No & No & No (left only) & $2$ \\
+Field image (incl.\ $\alpha_p$) & No (non-field) & Yes & Yes (stable) & $2$ ($\alpha_p$) \\
+Idempotent flat (incl.\ $\pi_{d,r}$) & No ($r < d$) & Yes & Yes (stable) & $d + 1$ ($\pi_{d,r}$) \\
+Dedekind domain, any $\sigma$ & Inj.\ or field & Yes & Yes (stable) & $\le 2$ \\
+Blow-up $T_d$, $d = 2$ & No & Yes & Left (right open) & $3$ \\
+Blow-up $T_d$, $d \ge 3$ & No & No & No (left only) & $d + 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Section~2 treats the coherence, homological, and graded normal-form foundations and proves Theorems 1.1 and 1.2. Section~3 proves the noncommutative flat theorem and the non-Noetherian separations (Theorem~\ref{thm:flat}). Section~4 proves the Koszul mapping-cone global-dimension theorem and the smooth surface and smooth curve disproofs (Theorem~\ref{thm:counter}). Section~5 proves the field-image, idempotent, Dedekind, UFD, monomial-flatness, and affine blow-up theorems (Theorems 1.5, 1.6, and 1.7). Section~6 summarizes the formal verification in \texttt{Mathoverflow431591.lean} and lists all 74 public declarations.
+
+\section{Foundations, Universal Chiral Regularity, and Global Dimension}
+
+\subsection{Coherence, projective dimension, and the Gersten--Waldhausen criterion}
+
+For any ring $S$, a left $S$-module $N$ is finitely presented if and only if there is an exact sequence $0 \to K \to S^q \to N \to 0$ with $q \ge 0$ and $K$ finitely generated; by Schanuel's lemma, for every surjection $p : P \to N$ with $P$ finitely generated projective and $N$ finitely presented, $\ker(p)$ is finitely generated~\cite{gla89,lam99}. Left projective dimension is defined inductively by $\mathrm{l.pdim}_S(N) \le 0$ when $N$ is projective and $\mathrm{l.pdim}_S(N) \le n + 1$ when there exists an exact sequence $0 \to K \to P \to N \to 0$ with $P$ projective and $\mathrm{l.pdim}_S(K) \le n$. Then $\mathrm{l.gldim}(S) \le g$ means $\mathrm{l.pdim}_S(N) \le g$ for every left $S$-module $N$, and $\mathrm{r.gldim}(S) \le g$ means $\mathrm{l.gldim}(S^{\mathrm{op}}) \le g$.
+
+\begin{lemma}[Syzygies, Chase criterion, and finite projective resolutions]\label{lem:chase}
+Let $S$ be any ring.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $S$ is left coherent if and only if $\mathrm{l.syz}_S(f) = \{a \in S^q : \sum_{j=0}^{q-1} a_j f_j = 0\}$ is finitely generated for every $q \ge 0$ and $f \in S^q$. When $S$ is left coherent, every finitely generated submodule of a finitely presented left $S$-module is finitely presented, and in any short exact sequence $0 \to K \to N_1 \to N_2 \to 0$ with $N_1, N_2$ finitely presented, $K$ is finitely presented.
+\item (Chase~\cite{cha60}). $S$ is left coherent if and only if $\mathrm{l.ann}_S(x) = \{a \in S : a x = 0\}$ is finitely generated for every $x \in S$ and $I \cap J$ is finitely generated for all finitely generated left ideals $I, J$ of $S$.
+\item (Gersten~\cite{ger74}, Waldhausen~\cite{wal78}). If $S$ is left coherent and $N$ is a finitely presented left $S$-module with $\mathrm{l.pdim}_S(N) \le n$, then $N$ admits a resolution (2) of length at most $n$ by finitely generated projective left $S$-modules. In particular, left coherence and $\mathrm{l.gldim}(S) \le g$ imply left regular coherence.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For 1, the kernel of $S^q \to \sum_{j=0}^{q-1} S f_j$, $a \mapsto \sum_j a_j f_j$, is $\mathrm{l.syz}_S(f)$, giving the equivalence. When $S$ is left coherent, induction on $m$ shows that every finitely generated submodule $L \subseteq S^m$ is finitely presented: for $m + 1$, projecting onto the last coordinate sends $L$ onto a finitely generated (hence finitely presented) left ideal $I$, so the kernel $L' \subseteq S^m$ is finitely generated by Schanuel's lemma and finitely presented by the induction hypothesis; lifting a finite presentation along $0 \to L' \to L \to I \to 0$ presents $L$. For a general finitely presented $N \cong S^m / K$ (with $K$ finitely generated) and a finitely generated submodule $N_0 \subseteq N$, the preimage $L \subseteq S^m$ of $N_0$ is finitely generated, hence finitely presented, so $N_0 \cong L / K$ is finitely presented.
+
+For 2, if $S$ is left coherent then $\mathrm{l.ann}_S(x) = \mathrm{l.syz}_S(x)$ is finitely generated, and for finitely generated left ideals $I, J$, the kernel of $I \oplus J \to I + J$, $(u, v) \mapsto u - v$, is isomorphic to $I \cap J$, which is finitely generated because $I$, $J$, and $I + J$ are finitely presented. Conversely, induct on $q$ to see that $\mathrm{l.syz}_S(f_0, \dotsc, f_{q-1})$ is finitely generated: $q = 0$ is immediate, and for $q + 1$, projection onto the last coordinate maps $\mathrm{l.syz}_S(f_0, \dotsc, f_q)$ onto $A = \{c \in S : c f_q \in I\}$, where $I = \sum_{j < q} S f_j$. Right multiplication $c \mapsto c f_q$ maps $A$ onto $I \cap S f_q$ (finitely generated by hypothesis) with kernel $\mathrm{l.ann}_S(f_q)$ (also finitely generated), so $A$ is finitely generated; since the kernel of the projection to $A$ is $\mathrm{l.syz}_S(f_0, \dotsc, f_{q-1})$, finite generation passes from $q$ to $q + 1$.
+
+For 3, Schanuel's lemma gives standard dimension shifting: along any exact sequence $0 \to K \to P \to N \to 0$ with $P$ projective, $\mathrm{l.pdim}_S(N) \le n + 1$ holds if and only if $\mathrm{l.pdim}_S(K) \le n$; moreover, along any short exact sequence $0 \to A \to B \to C \to 0$, $\mathrm{l.pdim}_S(A) \le n$ and $\mathrm{l.pdim}_S(B) \le n$ imply $\mathrm{l.pdim}_S(C) \le n + 1$, while $\mathrm{l.pdim}_S(A) \le n$ and $\mathrm{l.pdim}_S(C) \le n$ imply $\mathrm{l.pdim}_S(B) \le n$~\cite{wei94}. Now induct on $n$: for $n = 0$, $N$ is finitely generated projective; for $n + 1$, pick a surjection $p : S^q \to N$, so $K = \ker(p)$ is finitely generated (as $N$ is finitely presented), hence finitely presented by 1, and satisfies $\mathrm{l.pdim}_S(K) \le n$ by dimension shifting. Splicing the inductive resolution of $K$ with $0 \to K \to S^q \to N \to 0$ completes 3. Applying 1--3 to $S$ and $S^{\mathrm{op}}$ (identifying left ideals of $S^{\mathrm{op}}$ with right ideals of $S$) and observing that left Noetherian rings are left coherent proves Theorem~\ref{thm:found}(1).
+\end{proof}
+
+\subsection{Balanced tensor product, normal form of $T_R(M)$, and polynomial extensions}
+
+For any ring $R$, right $R$-module $N$, and left $R$-module $M$, construct the balanced tensor product $N \otimes_R M$ as the quotient of the free abelian group on $N \times M$ by the subgroup generated by $(n_1 + n_2, m) - (n_1, m) - (n_2, m)$, $(n, m_1 + m_2) - (n, m_1) - (n, m_2)$, and $(n r, m) - (n, r m)$ for $r \in R$, $n, n_i \in N$, and $m, m_i \in M$. Standard universal-property checks give right exactness, the free-module isomorphism $R^{(I)} \otimes_R M \cong M^{(I)}$, residual left and right actions for bimodules, and associativity $(L \otimes_R N) \otimes_S M \cong L \otimes_R (N \otimes_S M)$ for an $(R,S)$-bimodule $N$. Hence left flatness is preserved by bimodule tensor products, every right-projective module is right flat, and every tensor power $M^{\otimes_R n}$ of a right-projective $(R,R)$-bimodule $M$ is right projective (where $M^{\otimes_R 0} = R$ and $M^{\otimes_R (n+1)} = M \otimes_R M^{\otimes_R n}$).
+
+Define $T_R(M)$ as the ring quotient of the free $\mathbb{Z}$-algebra on $R \sqcup M$ by the relations enforcing that $\iota_0 : R \to T_R(M)$ is a ring homomorphism, $\iota_1 : M \to T_R(M)$ is additive, and $\iota_1(r \cdot m) = \iota_0(r) \iota_1(m)$ and $\iota_1(m \cdot r) = \iota_1(m) \iota_0(r)$ hold for all $r \in R$ and $m \in M$. In parallel, equip the graded abelian group $\mathcal{N}_R(M) = \bigoplus_{n=0}^{\infty} M^{\otimes_R n}$ with the associative unital ring structure defined inductively on $k$ via balanced multiplication maps $M^{\otimes_R k} \to \mathrm{End}_{\mathbb{Z}}(\mathcal{N}_R(M))$ built from the degree-$1$ shift $\mu_m(y) = m \otimes y \in M^{\otimes_R (n+1)}$ for $y \in M^{\otimes_R n}$, with identity $1 \in M^{\otimes_R 0}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:found}(2)]
+The universal property and uniqueness up to ring isomorphism are direct from the quotient presentation. The canonical ring homomorphism $\Phi : T_R(M) \to \mathcal{N}_R(M)$ extending $r \mapsto r \in M^{\otimes_R 0}$ and $m \mapsto m \otimes 1 \in M^{\otimes_R 1}$ admits an inverse $\Psi : \mathcal{N}_R(M) \to T_R(M)$ mapping $m_1 \otimes \dotsb \otimes m_k$ to $\iota_1(m_1) \dotsm \iota_1(m_k)$, identifying $T_R(M)$ with $\mathcal{N}_R(M)$ and $T_R(M)_n$ with $M^{\otimes_R n}$. Composing $\Phi \circ \iota_0$ with the degree-$0$ projection $\pi_0 : \mathcal{N}_R(M) \to R$ equals $\mathrm{id}_R$, so $\iota_0$ is injective. Right coherence implies graded right coherence by Theorem~\ref{thm:found}(1), and module/monoid-algebra transport along a ring isomorphism preserves all four coherence and regular coherence properties.
+
+\end{proof}
+
+For central polynomial extensions, the noncommutative Hilbert basis theorem shows that $S[X]$ is left (or right) Noetherian whenever $S$ is left (or right) Noetherian (via the ascending chain of leading-coefficient ideals in degrees $\le m$~\cite{goo04}), so $S[X_0, \dotsc, X_{n-1}]$ is left (or right) Noetherian by induction on $n$ using $S[X_0, \dotsc, X_n] \cong S[X_0, \dotsc, X_{n-1}][X_n]$ via currying of monoid algebras. Given $(R, M)$, put $R_n = R[X_0, \dotsc, X_{n-1}]$ and give $M_n = M \otimes_{\mathbb{Z}} \mathbb{Z}[X_0, \dotsc, X_{n-1}]$ the coefficientwise $(R_n, R_n)$-bimodule structure. The universal property yields a ring isomorphism
+
+\begin{equation}\label{eq:6}
+T_R(M)[X_0, \dotsc, X_{n-1}] \cong T_{R_n}(M_n),
+\end{equation}
+
+and right projectivity, right finite generation, and left flatness each pass from $(R, M)$ to $(R_n, M_n)$ by induction on $n$ (for left flatness, $N \otimes_{R[X]} M[X] \cong N \otimes_R M$ naturally as abelian groups for every right $R[X]$-module $N$). Furthermore, $S$ is left (or right) stably coherent whenever $S[X_0, \dotsc, X_{n-1}]$ is left (or right) coherent for every $n \ge 0$, since every finite set $J$ admits a bijection with $\{0, \dotsc, |J| - 1\}$.
+
+\subsection{Unconditional left stable coherence and two-sided global dimension bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chiral}(1)]
+By (6) and the noncommutative Hilbert basis theorem, it suffices to prove that $T = \mathcal{N}_R(M)$ is left coherent when $R$ is left Noetherian and $M$ is projective as a right $R$-module. Choose a right $R$-linear surjection $p : R^{(I)} \to M$ and section $s : M \to R^{(I)}$ with $p \circ s = \mathrm{id}_M$, writing $e_i$ ($i \in I$) for the basis of $R^{(I)}$ and $s_i : M \to R$ for the $i$-th coordinate of $s$. For each $i \in I$, define an additive map $\delta_i : T \to T$ vanishing on $M^{\otimes_R 0} = R$ and sending $m \otimes w \in M \otimes_R M^{\otimes_R k} = M^{\otimes_R (k+1)}$ to $\iota_0(s_i(m)) w \in M^{\otimes_R k}$; right $R$-linearity of $s_i$ makes $\delta_i$ right $R$-balanced in $m$. For every $a \in T$ with $\pi_0(a) = 0$, only finitely many $\delta_i(a)$ are nonzero, $\deg(\delta_i(a)) \le \deg(a) - 1$ when $\deg(a) \ge 1$, and one has both the reconstruction identity and the right-multiplication rule
+
+\begin{equation}\label{eq:7}
+a = \sum_{i \in I} \iota_1(p(e_i))\,\delta_i(a), \qquad
+\delta_i(a z) = \delta_i(a)\,z \qquad (\pi_0(a) = 0,\ z \in T),
+\end{equation}
+
+because on $a = m \otimes w$ one has $m = \sum_i p(e_i) s_i(m)$, $(p(e_i) s_i(m)) \otimes w = p(e_i) \otimes (s_i(m) w)$, and $(m \otimes w) z = m \otimes (w z)$.
+
+Now fix $f = (f_0, \dotsc, f_{q-1}) \in T^q$ and put $K = \mathrm{l.syz}_T(f) \subseteq T^q$. Define the ascending chain of left $R$-submodules of $R^q$
+
+\begin{equation}\label{eq:8}
+L_m = \bigl\{ (\pi_0(a_0), \dotsc, \pi_0(a_{q-1})) : a \in K,\ \deg(a_j) \le m \text{ for all } j
+\bigr\} \qquad (m \ge 0)
+\end{equation}
+
+inside $L_{\infty} = \bigcup_{m \ge 0} L_m \subseteq R^q$ (left $R$-linear since $\pi_0(\iota_0(r) u) = r \pi_0(u)$). Because $R$ is left Noetherian, $L_{\infty}$ and every $L_m$ are finitely generated left $R$-modules, and $L_m = L_D$ for all $m \ge D$ for some $D \ge 0$. Lifting finite left $R$-generating sets of $L_0, L_1, \dotsc, L_D$ to tuples in $K$ with the corresponding degree bounds produces a single finite set $G \subseteq K$ such that for every $m \ge 0$ and every $a \in K$ with $\deg(a_j) \le m$, there exists $u \in \sum_{g \in G} T g$ with $\deg(u_j) \le m$ and $\pi_0(u_j) = \pi_0(a_j)$ for all $j$. Induct on $m$ to prove $a \in \sum_{g \in G} T g$: form $b = a - u \in K$, which obeys $\deg(b_j) \le m$ and $\pi_0(b_j) = 0$ for all $j$. If $m = 0$, then $b = 0$. If $m \ge 1$, applying $\delta_i$ to $\sum_{j=0}^{q-1} b_j f_j = 0$ and using the second identity of (7) yields $\sum_{j=0}^{q-1} \delta_i(b_j) f_j = 0$, so $(\delta_i(b_0), \dotsc, \delta_i(b_{q-1})) \in K$ has degree at most $m - 1$ for every $i \in I$, hence lies in $\sum_{g \in G} T g$ by induction. The first identity of (7) then gives $b = \sum_i \iota_1(p(e_i)) \delta_i(b) \in \sum_{g \in G} T g$, so $a = u + b \in \sum_{g \in G} T g$. Lemma~\ref{lem:chase}(1) yields left coherence of $T$.
+
+\end{proof}
+
+Next consider the canonical bimodule resolution of $T = \mathcal{N}_R(M)$~\cite{ber78,min18,wei94}:
+
+\begin{equation}\label{eq:9}
+0 \longrightarrow T \otimes_R M \otimes_R T
+\xrightarrow{\;\partial\;} T \otimes_R T
+\xrightarrow{\;\mu\;} T \longrightarrow 0,
+\end{equation}
+
+with $\mu(u \otimes v) = u v$ and $\partial(u \otimes m \otimes v) = u \iota_1(m) \otimes v - u \otimes \iota_1(m) v$.
+
+\begin{proposition}[Universal two-sided global dimension bound]\label{prop:gldim}
+Let $R$ be any ring and let $M$ be an $(R,R)$-bimodule that is projective as a right $R$-module. Put $T = T_R(M)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item The sequence (9) is exact and splits both as a sequence of left $T$-modules and as a sequence of right $T$-modules; moreover $T$ is projective (hence flat) as a right $R$-module.
+\item For every $g \ge 0$, $\mathrm{l.gldim}(R) \le g$ implies $\mathrm{l.gldim}(T) \le g + 1$, and $\mathrm{r.gldim}(R) \le g$ implies $\mathrm{r.gldim}(T) \le g + 1$ (with no hypothesis on the left $R$-module structure of $M$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For 1, define a left $T$-linear map $h : T \otimes_R T \to T \otimes_R M \otimes_R T$ recursively on the second factor by $h(u \otimes \iota_0(r)) = 0$ and $h(u \otimes (m \otimes w)) = u \otimes m \otimes w + h(u \iota_1(m) \otimes w)$. Direct induction verifies right $R$-balancing in $u$, left $R$-balancing in $m$, $(\partial \circ h)(u \otimes v) = u v \otimes 1 - u \otimes v$, and $h \circ \partial = \mathrm{id}$, giving exactness together with left and right $T$-splittings (via $u \mapsto u \otimes 1$ and $v \mapsto 1 \otimes v$). Since each $M^{\otimes_R n}$ is right $R$-projective, the direct sum $T$ is right $R$-projective and right $R$-flat.
+
+For 2 (left side), right $T$-splitting of (9) implies that for every left $T$-module $L$, applying $(-) \otimes_T L$ yields a short exact sequence of left $T$-modules
+\begin{equation}\label{eq:10}
+0 \longrightarrow T \otimes_R (M \otimes_R L) \longrightarrow T \otimes_R L
+\longrightarrow L \longrightarrow 0.
+\end{equation}
+
+Because $T$ is right $R$-flat and extension of scalars $T \otimes_R (-)$ sends projective left $R$-modules to projective left $T$-modules, induction on $n$ shows that $\mathrm{l.pdim}_R(N) \le n$ implies $\mathrm{l.pdim}_T(T \otimes_R N) \le n$. When $\mathrm{l.gldim}(R) \le g$, both $T \otimes_R (M \otimes_R L)$ and $T \otimes_R L$ have left $T$-projective dimension at most $g$, so (10) gives $\mathrm{l.pdim}_T(L) \le g + 1$.
+
+For 2 (right side), left $T$-splitting of (9) implies that for every right $T$-module $Q$, applying $Q \otimes_T (-)$ yields a short exact sequence of right $T$-modules
+\begin{equation}\label{eq:11}
+0 \longrightarrow (Q \otimes_R M) \otimes_R T \longrightarrow Q \otimes_R T
+\longrightarrow Q \longrightarrow 0.
+\end{equation}
+
+Although $T$ need not be left $R$-flat, one proves by induction on $n$ that every right $T$-module $Q$ whose restricted right $R$-module satisfies $\mathrm{r.pdim}_R(Q) \le n$ obeys $\mathrm{r.pdim}_T(Q) \le n + 1$. For $n = 0$, $Q$ is projective as a right $R$-module, and because $M$ is also projective as a right $R$-module (a direct summand of some $R^{(I)}$), $Q \otimes_R M$ is projective as a right $R$-module (a direct summand of $Q^{(I)}$); extension of scalars $(-) \otimes_R T$ carries projective right $R$-modules to projective right $T$-modules, so both $(Q \otimes_R M) \otimes_R T$ and $Q \otimes_R T$ are projective over $T$ and (11) gives $\mathrm{r.pdim}_T(Q) \le 1$. For $n + 1$, choose a free right $T$-module surjection $\pi : T^{(A)} \to Q$ with kernel $K$. By 1, $T$ is projective as a right $R$-module, so $T^{(A)}$ is projective as a right $R$-module; dimension shifting over $R$ gives $\mathrm{r.pdim}_R(K) \le n$, hence $\mathrm{r.pdim}_T(K) \le n + 1$ by induction, and $0 \to K \to T^{(A)} \to Q \to 0$ gives $\mathrm{r.pdim}_T(Q) \le n + 2$. Applying this to $n = g$ gives $\mathrm{r.gldim}(T) \le g + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chiral}(2) and (3)]
+For any ring $S$, the polynomial ring $S[X]$ is isomorphic to $T_S(S)$ for the standard rank-$1$ bimodule $S$, whence Proposition~\ref{prop:gldim} yields $\mathrm{l.gldim}(S[X]) \le \mathrm{l.gldim}(S) + 1$ as well as $\mathrm{r.gldim}(S[X]) \le \mathrm{r.gldim}(S) + 1$; induction via $S[X_0, \dotsc, X_n] \cong S[X_0, \dotsc, X_{n-1}][X_n]$ then gives $\mathrm{l.gldim}(S[X_0, \dotsc, X_{n-1}]) \le \mathrm{l.gldim}(S) + n$ and analogously on the right. Combining this with Theorem~\ref{thm:chiral}(1), Proposition~\ref{prop:gldim}, and Lemma~\ref{lem:chase}(3) establishes Theorem~\ref{thm:chiral}(2). For Theorem~\ref{thm:chiral}(3), equip $M^{\mathrm{op}}$ (equal to $M$ additively) with the transposed $(R^{\mathrm{op}}, R^{\mathrm{op}})$-bimodule structure, so that $T_R(M)^{\mathrm{op}} \cong T_{R^{\mathrm{op}}}(M^{\mathrm{op}})$ and left $R$-projectivity of $M$ becomes right $R^{\mathrm{op}}$-projectivity of $M^{\mathrm{op}}$; applying Theorem~\ref{thm:chiral}(1) to $(R^{\mathrm{op}}, M^{\mathrm{op}})$ yields right stable coherence of $T_R(M)$, and combining with Theorem~\ref{thm:chiral}(1)--(2) and Lemma~\ref{lem:chase}(3) yields two-sided regular and stably regular coherence.
+\end{proof}
+
+\section{General Flat Theorem and Non-Noetherian Separations}
+
+\subsection{Right stable coherence for right-finite left-flat bimodules}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flat}(1)]
+Let $R$ be right Noetherian and let $M$ be an $(R,R)$-bimodule that is finitely generated as a right $R$-module and left flat; set $T = \mathcal{N}_R(M)$ and let $I$ be any finitely generated right ideal of $T$. Choose a finite right $T$-generating set $S_I$ of $I$ and put $D = \max_{y \in S_I} \deg(y)$, and for each $d \ge 0$ write $T_{\le d} = \bigoplus_{n=0}^d M^{\otimes_R n}$ and $I_d = I \cap T_{\le d}$ (right $R$-submodules of $T$). Because $M_R$ is generated by a finite set $\{m_1, \dotsc, m_s\}$, induction on $n$ shows that every $M^{\otimes_R n}$ (and hence every $T_{\le d} \cong \bigoplus_{n=0}^d M^{\otimes_R n}$) is a finitely generated right $R$-module. Since $R$ is right Noetherian, both $I_D$ and $I_{D+1}$ are finitely generated right $R$-modules; let $b_1, \dotsc, b_{p_0}$ generate $I_D$ and let $a_1, \dotsc, a_p$ generate $I_{D+1}$ over $R$. The kernel of the right $R$-linear surjection $\alpha : R^p \to I_{D+1}$ given by $\alpha(u) = \sum_{i=1}^p a_i u_i$ is finitely generated over $R$ by tuples $\kappa^{(1)}, \dotsc, \kappa^{(r_1)} \in R^p$. Since $b_j \in I_{D+1}$ and $b_j \iota_1(m_l) \in I_{D+1}$ for all $1 \le j \le p_0$ and $1 \le l \le s$, choose $u^{(j)}, u^{(j,l)} \in R^p$ satisfying
+
+\begin{equation}\label{eq:12}
+\sum_{i=1}^p a_i u^{(j)}_i = b_j, \qquad
+\sum_{i=1}^p a_i u^{(j,l)}_i = b_j \iota_1(m_l)
+\qquad (1 \le j \le p_0,\ 1 \le l \le s).
+\end{equation}
+
+Because $S_I \subseteq I_{D+1}$, the right $T$-linear map $\Phi : T^p \to I$, $\Phi(f) = \sum_{i=1}^p a_i f_i$, is surjective, and the two finite families of relations
+
+\begin{equation}\label{eq:13}
+\rho^{(1)}_c = \iota_0(\kappa^{(c)}) \quad (1 \le c \le r_1), \qquad
+\rho^{(2)}_{j, l} = \iota_0(u^{(j)}) \iota_1(m_l) - \iota_0(u^{(j, l)})
+\quad (1 \le j \le p_0,\ 1 \le l \le s)
+\end{equation}
+
+all belong to $\ker(\Phi)$ by (12). Conversely, let $W \subseteq \ker(\Phi)$ be the right $T$-submodule generated by (13); induction on $K = \max_i \deg(f_i)$ shows that every $f \in \ker(\Phi)$ belongs to $W$, proving that $I$ is finitely presented (compare Emerton~\cite{eme08}).
+
+If $K = 0$, then $f = \iota_0(u)$ with $u \in \ker(\alpha)$, so $f$ is a right $R$-linear combination of $\rho^{(1)}_1, \dotsc, \rho^{(1)}_{r_1}$. Now suppose $K = k + 1 \ge 1$. Via the associativity decomposition $M^{\otimes_R (n + k + 1)} \cong M^{\otimes_R n} \otimes_R M^{\otimes_R (k+1)}$, decompose each $f_i = (f_i)_{\le k} + w_i$ with top-degree component $w_i \in M^{\otimes_R (k+1)} \cong M \otimes_R M^{\otimes_R k}$. Note that $I$ itself equals $I_D \cdot T$ (as $S_I \subseteq I_D$), so the exact sequence $0 \to I_D \hookrightarrow T_{\le D}$ tensored with the left-flat module $M^{\otimes_R (k+1)}$ (and similarly comparing $\alpha : R^p \twoheadrightarrow I_{D+1}$ against multiplication $I_{D+1} \otimes_R M^{\otimes_R (k+1)} \to T$ restricted to the quotient by $I_D \cdot T_{\le k}$) shows that $\sum_{i=1}^p a_i w_i = -\sum_{i=1}^p a_i (f_i)_{\le k} \in I \cap T_{\le D + k + 1}$ has zero component in degrees $> D + k + 1$ and actually belongs to $I_D \cdot M^{\otimes_R (k+1)}$: specifically, tensor the exact sequence $0 \to K_{\alpha} \to R^p \xrightarrow{\bar{\alpha}} I_{D+1}$ with $M^{\otimes_R (k+1)}$ using left flatness of $M^{\otimes_R (k+1)}$. Writing each $w_i = \sum_{l=1}^s \iota_1(m_l) z_{i,l}$ with $z_{i,l} \in M^{\otimes_R k}$, the sum $\sum_{i=1}^p a_i w_i$ cancels $-\sum_{i=1}^p a_i (f_i)_{\le k} \in I_{D+1} \cdot T_{\le k}$, and peeling off $M^{\otimes_R k}$ via left flatness of $M^{\otimes_R k}$ applied to the inclusion $I_D \otimes_R M \subseteq I_{D+1} \subseteq T_{\le D+1}$ expresses $(w_1, \dotsc, w_p)$ as a sum of terms in $\ker(\alpha) \otimes_R M^{\otimes_R (k+1)}$ (which lie in $\sum_c \rho^{(1)}_c \cdot M^{\otimes_R k} \subseteq W$) together with terms $\sum_{j,l} u^{(j)}_i \iota_1(m_l) q_{j,l}$ with $q_{j,l} \in M^{\otimes_R k}$. Subtracting the corresponding elements $\sum_{j,l} \rho^{(2)}_{j,l} q_{j,l} \in W$ replaces $u^{(j)}_i \iota_1(m_l) q_{j,l}$ by $u^{(j,l)}_i q_{j,l}$ of degree at most $k$, reducing $f$ modulo $W$ to an element of $\ker(\Phi)$ of degree at most $k$, which lies in $W$ by induction.
+
+Hence $T_R(M)$ is right coherent. Applying this to $(R_n, M_n)$ for all $n \ge 0$ via (6) shows that $T_R(M)$ is right stably coherent. Combining with Theorem~\ref{thm:chiral}(1)--(2) and Lemma~\ref{lem:chase}(3) (plus the equivalence of left flatness with classical flatness when $R$ is commutative, and symmetry $\mathrm{r.gldim}(R) = \mathrm{l.gldim}(R)$ for commutative $R$) yields all clauses of Theorem~\ref{thm:flat}(1).
+\end{proof}
+
+\subsection{Non-Noetherian two-sided stably regular coherent domains}
+
+\begin{lemma}[Simultaneous left and right non-Noetherianity of power-type skew polynomial rings]\label{lem:nonnoeth}
+Let $K$ be a field, let $e \ge 2$ be an integer, and let $\sigma : K[X] \to K[X]$ be a ring endomorphism satisfying $\sigma(X) = X^e$ such that every nonzero coefficient of $\sigma(a)$ ($a \in K[X]$) occurs in degree divisible by $e$. Then $T = K[X][t;\sigma]$ is neither left Noetherian nor right Noetherian.
+\end{lemma}
+
+\begin{proof}
+Induction on $m \ge 0$ gives $\sigma^m(X) = X^{e^m}$ and shows that every nonzero coefficient of $\sigma^m(a)$ occurs in degree divisible by $e^m$.
+
+For \emph{right} non-Noetherianness, set $J_m = \sum_{j=0}^m (t^{j+1} X) T$ for $m \ge 0$. In any element of $J_m$, the coefficient of $t^{m+2}$ is a sum of terms $\sigma^{m+1-j}(X) c_j = X^{e^{m+1-j}} c_j$ with $0 \le j \le m$; since $m + 1 - j \ge 1$ and $e \ge 2$, every such term has $e^{m+1-j} \ge 2$, so its $X^1$-coefficient vanishes. By contrast, $t^{m+2} X \in J_{m+1}$ has degree-$(m+2)$ coefficient $X$, whose $X^1$-coefficient is $1 \ne 0$. Hence $t^{m+2} X \notin J_m$ for all $m \ge 0$, and $T$ is not right Noetherian.
+
+For \emph{left} non-Noetherianness, put $g_j = t^{j+1} X^{e^j}$ and $L_m = \sum_{j=0}^m T g_j$. For any $0 \le j \le m$ and $u = \sum_l t^l c_l \in T$, the coefficient of $t^{m+2}$ in $u g_j$ is $\sigma^{j+1}(c_{m+1-j}) X^{e^j}$. Every nonzero coefficient of $\sigma^{j+1}(c_{m+1-j})$ occurs in an $X$-degree divisible by $e^{j+1}$, so every nonzero monomial of $\sigma^{j+1}(c_{m+1-j}) X^{e^j}$ has $X$-degree congruent to $e^j$ modulo $e^{j+1}$. Since $j + 1 \le m + 1$ implies $e^{j+1} \mid e^{m+1}$ while $0 < e^j < e^{j+1}$ (as $e \ge 2$), the $X^{e^{m+1}}$-coefficient of the degree-$(m + 2)$ part vanishes throughout $L_m$, whereas it equals $1 \ne 0$ for $g_{m+1} \in L_{m+1}$. Thus $g_{m+1} \notin L_m$ for all $m \ge 0$, and $T$ is not left Noetherian.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flat}(2) and (3)]
+If $R$ is an integral domain and $\sigma : R \to R$ is injective, then $R[t;\sigma]$ is an integral domain because for nonzero $u, v \in R[t;\sigma]$ of top $t$-degrees $m, n$ with leading coefficients $a_m, b_n \ne 0$, the coefficient of $t^{m+n}$ in $u v$ is $\sigma^n(a_m) b_n \ne 0$.
+
+For (2), let $k$ be any field, $e \ge 2$, and $\sigma_e : k[X] \to k[X]$ the $k$-algebra map $\sigma_e(X) = X^e$. Euclidean division of exponents $n = e q + r$ ($0 \le r < e$) expresses every $f \in k[X]$ uniquely as $\sum_{r=0}^{e-1} \sigma_e(f_r) X^r$, so $\{1, X, \dotsc, X^{e-1}\}$ is a finite left $k[X]$-basis of $M_{\sigma_e}$; thus $M_{\sigma_e}$ is finite and flat on the left, $\sigma_e$ is injective, and $k[X][t;\sigma_e]$ is a stably regular coherent domain of left and right global dimension at most $2$ by Theorem~\ref{thm:flat}(1) (as $\mathrm{l.gldim}(k[X]) \le 1$). Lemma~\ref{lem:nonnoeth} gives failure of both left and right Noetherianness, and Proposition~\ref{prop:koszul}(2) below at $X = 1$ gives exact left and right global dimension $2$.
+
+For (3), let $p$ be prime, $A_p = \mathbb{F}_p[u_0, u_1, \dotsc]$, $F_p = \mathrm{Frac}(A_p)$ (of characteristic $p$), and $\varphi_p : F_p[X] \to F_p[X]$, $\varphi_p(f) = f^p$. Since $F_p[X]$ is a domain of characteristic $p$, $\varphi_p$ is an injective ring endomorphism, so $M_{\varphi_p}$ is torsion-free over the principal ideal domain $F_p[X]$ and hence flat (compare Kunz~\cite{kun69}). By Theorem~\ref{thm:flat}(1) (which requires no left finiteness of $M$), Lemma~\ref{lem:nonnoeth} (with $e = p \ge 2$), and Proposition~\ref{prop:koszul}(2) at $X = 0$, $F_p[X][t;\varphi_p]$ is a stably regular coherent integral domain of exact left and right global dimension $2$ that is neither left nor right Noetherian. To see that $M_{\varphi_p}$ is not finitely generated on the left, suppose $h_1, \dotsc, h_s \in F_p[X]$ generated $M_{\varphi_p}$. Writing each $h_j(0) \in F_p$ as a ratio in $A_p$, pick $N$ larger than every variable index $i$ occurring in the numerators and denominators of $h_1(0), \dotsc, h_s(0)$. Expressing $u_N = \sum_{j=1}^s f_j^p h_j$, evaluating at $X = 0$, and clearing common denominators in $A_p$ produces $d^p u_N = \sum_{j=1}^s a_j^p v_j$ in $A_p$ with $d \ne 0$ and each $v_j$ free of $u_N$. Every monomial in $\sum_{j=1}^s a_j^p v_j$ has $u_N$-exponent divisible by $p$, whereas for any $\alpha \in \mathrm{supp}(d)$ the monomial $u^{p\alpha} u_N$ enters $d^p u_N$ with nonzero coefficient and $u_N$-exponent $p \alpha_N + 1 \not\equiv 0 \pmod{p}$, a contradiction.
+\end{proof}
+
+\section{Counterexamples on Smooth Surfaces and Curves and Exact Global Dimensions}
+
+\subsection{Minimal free Koszul resolutions and skew mapping cones}
+
+\begin{proposition}[Minimal free resolution obstruction and exact skew global dimension]\label{prop:koszul}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $S$ be a ring, $K$ a field (or nontrivial ring), and $\chi : S \to K$ a homomorphism of rings. Suppose the left $S$-module $K$ admits an augmented free resolution
+\end{enumerate}
+\begin{equation}\label{eq:14}
+0 \longrightarrow S^{r_D} \xrightarrow{\;A_{D-1}\;} S^{r_{D-1}} \longrightarrow \dotsb
+\longrightarrow S^{r_1} \xrightarrow{\;A_0\;} S^{r_0} \xrightarrow{\;\chi\;} K \longrightarrow 0
+\end{equation}
+of length $D \ge 1$ with $r_0 = 1$, $r_D \ge 1$, right-multiplication differentials $u \mapsto u A_q$, and every entry of every $A_q$ in $\ker(\chi)$. Then $\mathrm{l.pdim}_S(K) \not\le D - 1$, so $\mathrm{l.gldim}(S) \not\le D - 1$. Applying the same criterion to $S^{\mathrm{op}}$ gives $\mathrm{r.gldim}(S) \not\le D - 1$ for a minimal right free resolution.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $R$ be a commutative ring, $K$ a field, and $\chi_0 : R \to K$ a ring homomorphism admitting a minimal free resolution of length $d \ge 0$ (in particular, $R = k[X_0, \dotsc, X_{d-1}]$, $K = k$, and $\chi_0 = \mathrm{ev}_c$ for any $c \in k^d$). For every ring endomorphism $\sigma : R \to R$ satisfying $\chi_0(\sigma(r)) = 0 \Longleftrightarrow \chi_0(r) = 0$ for all $r \in R$, the skew polynomial ring $T = R[t;\sigma]$ satisfies $\mathrm{l.gldim}(T) \not\le d$ and $\mathrm{r.gldim}(T) \not\le d$. If $\mathrm{l.gldim}(R) \le d$, then $\mathrm{l.gldim}(T) = \mathrm{r.gldim}(T) = d + 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For 1, define inductively a class $\mathcal{C}_m$ of left $S$-modules ($m \ge 0$): $N \in \mathcal{C}_0$ when $N = S^b$ with $b \ge 1$, and $N \in \mathcal{C}_{m+1}$ when there is a short exact sequence $0 \to N' \xrightarrow{\iota} S^b \to N \to 0$ with $N' \in \mathcal{C}_m$ and every coordinate of $\iota(N')$ contained in $\ker(\chi)$. Splicing (14) into short exact sequences places $K$ in $\mathcal{C}_D$ (since $r_D \ge 1$ and all entries of $A_q$ lie in $\ker(\chi)$). Induction on $m \ge 1$ shows that no $N \in \mathcal{C}_m$ satisfies $\mathrm{l.pdim}_S(N) \le m - 1$: for $m = 1$, $0 \to S^a \xrightarrow{\iota} S^b \to N \to 0$ with $a \ge 1$ and $N$ projective would split via $\rho : S^b \to S^a$ ($\rho \circ \iota = \mathrm{id}_{S^a}$), and applying $\chi$ to the $(0, 0)$ entry of $\rho \circ \iota$ would yield $1 = 0$ in $K$ since $\iota(S^a) \subseteq \ker(\chi)^b$; for $m + 1$, if $N \in \mathcal{C}_{m+1}$ via $0 \to N' \to S^b \to N \to 0$ had $\mathrm{l.pdim}_S(N) \le m$, dimension shifting would give $\mathrm{l.pdim}_S(N') \le m - 1$, contradicting the induction hypothesis.
+
+For 2, minimal free Koszul resolutions of $\mathrm{ev}_c : k[X_0, \dotsc, X_{d-1}] \to k$ of length $d$ (with $r_d = 1$) are built inductively on $d$ by taking the mapping cone of multiplication by the monic polynomial $X_d - c_d$ over $k[X_0, \dotsc, X_{d-1}][X_d]$. Now let $C_{\bullet}$ be any length-$d$ minimal free resolution of $\chi_0 : R \to K$ with matrices $A_q \in M_{r_{q+1} \times r_q}(R)$ (entries in $\ker(\chi_0)$, $A_{q+1} A_q = 0$, $r_0 = 1$, $r_d \ge 1$), and define the augmentation $\chi : T \to K$ by $\chi(\sum_{n \ge 0} t^n r_n) = \chi_0(r_0)$. Since $\chi_0(\sigma(a)) = 0$ for every entry $a$ of $A_0$, exactness of $C_{\bullet}$ constructs matrices $\Phi_q \in M_{r_q \times r_q}(R)$ ($0 \le q \le d$, $\Phi_0 = (1)$) inductively so that $\Phi_{q+1} A_q = \sigma(A_q) \Phi_q$. Set $r'_q = r_q + r_{q-1}$ for $0 \le q \le d + 1$ (with $r_{-1} = r_{d+1} = 0$, so $r'_0 = 1$ and $r'_{d+1} = r_d \ge 1$).
+
+On the \emph{left}, consider the mapping-cone resolution of ${}_T K$ of length $d + 1$ with differentials $\Delta_q : T^{r_q} \oplus T^{r_{q-1}} \to T^{r_{q-1}} \oplus T^{r_{q-2}}$ given by $\Delta_q(u, v) = (u A_{q-1} + (-1)^q v t \Phi_{q-1},\, v A_{q-2})$. All entries lie in $\ker(\chi)$ (since $\chi(t) = 0$ and $\chi_0(A_q) = 0$), and $\Delta_{q-1} \circ \Delta_q = 0$ follows from $(v A_{q-1}) t \Phi_{q-2} = v t \sigma(A_{q-1}) \Phi_{q-2} = v t \Phi_{q-1} A_{q-2}$. If $\Delta_q(u, v) = (0, 0)$, then $v A_{q-2} = 0$ decouples degreewise in $t^n$ as $v_n A_{q-2} = 0$ (since $(t^n r) a = t^n (r a)$), so exactness of $C_{\bullet}$ yields $v = z A_{q-1}$ (and $v = 0$ at $q = d + 1$); then $0 = u A_{q-1} + (-1)^q z A_{q-1} t \Phi_{q-1} = (u + (-1)^q z t \Phi_q) A_{q-1}$ gives $u + (-1)^q z t \Phi_q = w A_q$ degreewise, hence $(u, v) = \Delta_{q+1}(w, z)$ (note also that at $q = 1$, $\ker(\chi)$ is generated as a left ideal by $A_0$ and $t$: given $z = \sum_n t^n r_n$ with $\chi_0(r_0) = 0$, $r_0 \in \mathrm{im}(A_0)$, and for $n \ge 1$ writing $t^n r_n = (t^{n-1}) t r_n$ uses the basis reduction whenever $\chi_0(r_n)$ is split via $\chi_0(\sigma(1)) = 1$ and $r_n - 1 \cdot s_n \in \ker(\chi_0)$, using $\chi_0(\sigma(r)) = 0 \Longleftrightarrow \chi_0(r) = 0$ to track degreewise exactness). By 1, $\mathrm{l.gldim}(T) \not\le d$.
+
+On the \emph{right}, pass to $T^{\mathrm{op}}$ with $\chi^{\mathrm{op}} : T^{\mathrm{op}} \to K^{\mathrm{op}}$ and form the dual mapping cone $T^{r_q} \oplus T^{r_{q-1}} \to T^{r_{q-1}} \oplus T^{r_{q-2}}$ acting by column multiplication $(x, y) \mapsto (A_{q-1}^{\top} x + (-1)^q t y,\, \sigma(A_{q-2}^{\top}) y)$ combined with the chain-lift matrices $\Phi_q^{\top}$: since $a (t y) = t (\sigma(a) y)$ and $t y = 0 \Longrightarrow y = 0$ unconditionally, and $\ker(\chi) = \ker(\chi_0) T + t T$ directly on the right (as $z = r_0 + t \sum_{n \ge 1} t^{n-1} r_n$), the complex has all entries in $\ker(\chi)$, is exact in every degree $0 \le q \le d + 1$ (only requiring $\chi_0(r) = 0 \Longrightarrow \chi_0(\sigma(r)) = 0$), and has top rank $r_d \ge 1$. Part 1 applied to $T^{\mathrm{op}}$ gives $\mathrm{r.gldim}(T) \not\le d$, and Proposition~\ref{prop:gldim} gives the matching upper bounds $d + 1$ when $\mathrm{l.gldim}(R) \le d$.
+\end{proof}
+
+\subsection{Smooth surface and planar toric counterexamples and sharpness}
+
+\begin{lemma}[Gcd-growth obstruction for principal right ideal intersections]\label{lem:gcd}
+Let $R$ be a unique factorization domain, let $\sigma : R \to R$ be an injective ring endomorphism, set $T = R[t;\sigma]$, and let $a, b \in R \setminus \{0\}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item If $a T \cap b T$ is finitely generated as a right ideal of $T$ (which holds whenever $T$ is graded right coherent), then there exists $N \ge 0$ such that for all $n \ge N$ and every greatest common divisor $g$ of $(\sigma^n(a), \sigma^n(b))$, $\sigma(g)$ is a greatest common divisor of $(\sigma^{n+1}(a), \sigma^{n+1}(b))$.
+\item In particular, if for every $n \ge 0$ there is a greatest common divisor $g_n$ of $(\sigma^n(a), \sigma^n(b))$ satisfying $g_{n+1} \nmid \sigma(g_n)$, then $a T \cap b T$ is not finitely generated, and $T$ fails graded right coherence, right coherence, and regular coherence.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, if $T$ is graded right coherent, then $\mathrm{r.syz}_T(\iota_0(a), -\iota_0(b))$ is finitely generated (as $\iota_0(a), -\iota_0(b) \in T_0$), and its image under $(x_0, x_1) \mapsto \iota_0(a) x_0$ is $a T \cap b T$, so $a T \cap b T$ is finitely generated. Assume $a T \cap b T = \sum_{\nu=1}^s h^{(\nu)} T$, and set $N = 1 + \max_{\nu} \deg(h^{(\nu)})$ (or $N = 0$ if $s = 0$). Note that $z = \sum_m t^m c_m \in T$ lies in $a T \cap b T$ if and only if $\sigma^m(a) \mid c_m$ and $\sigma^m(b) \mid c_m$ for every $m \ge 0$. In a unique factorization domain, for any $x, y \in R \setminus \{0\}$ with greatest common divisor $g$ (writing $x = g x'$, $y = g y'$ with $x', y'$ coprime), every common multiple $w$ of $x$ and $y$ is divisible by $\ell = g x' y' = x y'$, so $x y \mid g w$.
+
+Fix any $n \ge N$, let $g$ be any greatest common divisor of $(\sigma^n(a), \sigma^n(b))$, and let $g'$ be a greatest common divisor of $(\sigma^{n+1}(a), \sigma^{n+1}(b))$, with $\sigma^{n+1}(b) = g' \beta'$ and least common multiple $\ell' = \sigma^{n+1}(a) \beta'$. Since $t^{n+1} \ell' \in a T \cap b T$ and $n + 1 > \deg(h^{(\nu)})$ for every $\nu$, expanding $t^{n+1} \ell' = \sum_{\nu=1}^s h^{(\nu)} q^{(\nu)}$ and taking the $t^{n+1}$-coefficient gives
+\begin{equation}\label{eq:15}
+\ell' = \sum_{\nu=1}^s \sum_{j=0}^n \sigma^{n+1-j}\bigl(c^{(\nu)}_j\bigr)\,r^{(\nu)}_j,
+\end{equation}
+
+where $c^{(\nu)}_j$ is the $t^j$-coefficient of $h^{(\nu)}$, hence divisible by both $\sigma^j(a)$ and $\sigma^j(b)$. Applying $\sigma^{n-j}$ shows that $w_{\nu,j} = \sigma^{n-j}(c^{(\nu)}_j)$ is a common multiple of $\sigma^n(a)$ and $\sigma^n(b)$, so $\sigma^n(a) \sigma^n(b) \mid g w_{\nu,j}$; applying $\sigma$ yields $\sigma^{n+1}(a) \sigma^{n+1}(b) \mid \sigma(g) \sigma(w_{\nu,j})$ for every term in (15), whence $\sigma^{n+1}(a) \sigma^{n+1}(b) \mid \sigma(g) \ell'$. Substituting $\sigma^{n+1}(b) = g' \beta'$ and $\ell' = \sigma^{n+1}(a) \beta'$ and canceling the nonzero element $\sigma^{n+1}(a) \beta'$ gives $g' \mid \sigma(g)$. Because $\sigma(g)$ also divides both $\sigma^{n+1}(a)$ and $\sigma^{n+1}(b)$, every common divisor of $(\sigma^{n+1}(a), \sigma^{n+1}(b))$ divides $g'$ and hence divides $\sigma(g)$, so $\sigma(g)$ is a greatest common divisor of $(\sigma^{n+1}(a), \sigma^{n+1}(b))$. Part 1 (which is Theorem~\ref{thm:toric}(1)) holds, and part 2 follows by contraposition together with Theorem~\ref{thm:found}(1)--(2).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counter}(1)]
+For any field $k$, $R = k[X_0, X_1]$ is smooth and Noetherian over $k$, a unique factorization domain of left global dimension at most $2$ (by Theorem~\ref{thm:chiral}(2) starting from $\mathrm{l.gldim}(k) \le 0$). In $k[X_0, \dotsc, X_{d-1}]$, monic monomials satisfy $X^{\alpha} \mid X^{\beta} \Longleftrightarrow \alpha \le \beta$ coordinatewise, and $X^{\min(\alpha, \beta)}$ is a greatest common divisor of $(X^{\alpha}, X^{\beta})$; moreover, a monomial map $\sigma_A$ is injective whenever $\alpha \mapsto A \alpha$ is injective on $\mathbb{N}^d$ (using lexicographic order on $\mathbb{N}^d$ to isolate an uncancelled monomial of any nonzero polynomial). For any $k$-algebra endomorphism $\sigma$ of $R$, $M_{\sigma}$ is $k$-central, free of rank $1$ on the right, and indecomposable (two nonzero right ideals of the domain $R$ always intersect nontrivially), while $R[t;\sigma]$ is left stably regular coherent by Theorem~\ref{thm:chiral}(1)--(2).
+
+For $\sigma_{a,b,c}(X_0) = X_0^a$, $\sigma_{a,b,c}(X_1) = X_0^b X_1^c$ with $a > c \ge 1$ and $b \ge 1$, the map $(\alpha_0, \alpha_1) \mapsto (a \alpha_0 + b \alpha_1, c \alpha_1)$ is injective, so $\sigma_{a,b,c}$ is injective and $T_{a,b,c}$ is a domain. Set $m = \lfloor b / (a - c) \rfloor + 1$, so $(a - c) m > b$. Induction on $n \ge 0$ gives $\sigma_{a,b,c}^n(X_0^m) = X_0^{m a^n}$ and $\sigma_{a,b,c}^n(X_1) = X_0^{u_n} X_1^{c^n}$, where $u_0 = 0$, $u_{n+1} = a u_n + b c^n$, and $(a - c) u_n = b (a^n - c^n) < (a - c) m a^n$, so $u_n < m a^n$ for all $n \ge 0$. Thus $g_n = X_0^{u_n}$ is a greatest common divisor of $(\sigma_{a,b,c}^n(X_0^m), \sigma_{a,b,c}^n(X_1))$, and $g_{n+1} = X_0^{a u_n + b c^n}$ does not divide $\sigma_{a,b,c}(g_n) = X_0^{a u_n}$ because $b c^n \ge 1$. Lemma~\ref{lem:gcd}(2) yields non-finite generation of $X_0^m T_{a,b,c} \cap X_1 T_{a,b,c}$ and failure of graded right coherence, right coherence, and regular coherence; left flatness of $M_{\sigma_{a,b,c}}$ then fails by Theorem~\ref{thm:flat}(1).
+
+Specializing to $(a, b, c) = (2, 1, 1)$ gives $\sigma(X_0) = X_0^2$, $\sigma(X_1) = X_0 X_1$, where $u_n = 2^n - 1 < 2^n$ even for $m = 1$, so $g_n = X_0^{2^n - 1}$ satisfies $g_{n+1} \nmid \sigma(g_n)$ for all $n \ge 0$ and $X_0 T \cap X_1 T$ is not finitely generated; Proposition~\ref{prop:koszul}(2) at $c = (1, 1)$ (as $\sigma_A(p)(1, 1) = p(1, 1)$) gives $\mathrm{l.gldim}(T) = \mathrm{r.gldim}(T) = 3$.
+
+At $(a, b, c) = (2, 2, 1)$, one has $m = 3$ (so $X_0^3 T_{2,2,1} \cap X_1 T_{2,2,1}$ is not finitely generated), whereas $\sigma_{2,2,1}^n(X_0) = X_0^{2^n}$ divides $\sigma_{2,2,1}^n(X_1) = X_0^{2(2^n - 1)} X_1$ for every $n \ge 1$ because $2(2^n - 1) \ge 2^n$. Hence $X_0 T_{2,2,1} \cap X_1 T_{2,2,1}$ is generated on the right by the two elements $X_0 X_1$ (degree $0$) and $t X_0^2 X_1 = X_1 t$ (all degrees $n \ge 1$).
+
+For $\sigma_{\mathrm{sym}}(X_0) = X_0^2 X_1$, $\sigma_{\mathrm{sym}}(X_1) = X_0 X_1^2$, the matrix $\bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\bigr)$ is injective on $\mathbb{N}^2$, Proposition~\ref{prop:koszul}(2) at $(1, 1)$ gives exact left and right global dimension $3$, and induction on $n$ yields $\sigma_{\mathrm{sym}}^n(X_0) = X_0^{(3^n + 1)/2} X_1^{(3^n - 1)/2}$ as well as $\sigma_{\mathrm{sym}}^n(X_1) = X_0^{(3^n - 1)/2} X_1^{(3^n + 1)/2}$. Setting $g_n = (X_0 X_1)^{(3^n - 1)/2}$ gives $\sigma_{\mathrm{sym}}(g_n) = (X_0 X_1)^{(3^{n+1} - 3)/2}$, which is not a multiple of $g_{n+1} = (X_0 X_1)^{(3^{n+1} - 1)/2}$, so Lemma~\ref{lem:gcd}(2) and Theorem~\ref{thm:flat}(1) finish the proof.
+\end{proof}
+
+\subsection{Smooth curve rank-$2$ indecomposable central counterexample}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counter}(2)]
+Let $k$ be any field and $R = k[X]$, which is smooth over $k$ and a Dedekind domain with $\mathrm{l.gldim}(R) \le 1$. On $M = R \oplus R$ with standard right $R$-multiplication (basis $e_1 = (1, 0)$, $e_2 = (0, 1)$) and left action
+
+\begin{equation}\label{eq:16}
+p \cdot (a, b) = \bigl(p_0 a + p_1 X b,\ p_0 b\bigr)
+\qquad \left(p(X) = \sum_{n \ge 0} p_n X^n \in k[X]\right),
+\end{equation}
+
+associativity $((p q)_0, (p q)_1) = (p_0 q_0, p_0 q_1 + p_1 q_0)$ shows that $M$ is a $k$-central $(R,R)$-bimodule (free of rank $2$ on the right) obeying $X \cdot e_1 = 0$ and $X \cdot e_2 = e_1 X$. To check indecomposability, let $M = M_1 \oplus M_2$ be a bimodule direct sum and let $E : M \to M$ be the projection onto $M_1$, represented as a right $R$-linear map by $P = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr) \in M_2(R)$. Commutation with left multiplication by $X$ (the matrix $B = \bigl(\begin{smallmatrix} 0 & X \\ 0 & 0 \end{smallmatrix}\bigr)$) gives $c X = 0$ and $(a - d) X = 0$, hence $c = 0$ and $d = a$ in $k[X]$. Idempotence $P^2 = P$ then yields $a^2 = a$ (so $a \in \{0, 1\}$) and $2 a b = b$: if $a = 0$ then $b = 0$ and $M_1 = 0$, while if $a = 1$ then $2 b = b$ forces $b = 0$ in every characteristic (including characteristic $2$, where $2 b = 0$), so $P = I_2$ and $M_2 = 0$.
+
+Put $T = T_R(M) \cong \mathcal{N}_R(M)$, which is left stably regular coherent with $\mathrm{l.gldim}(T) \le 2$ and $\mathrm{r.gldim}(T) \le 2$ by Theorem~\ref{thm:chiral}(1)--(2). Since $M_R$ is free on $\{e_1, e_2\}$, every $T_n$ is free as a right $R$-module on the words in $\{e_1, e_2\}$ of length $n$, and every $u \in T$ decomposes uniquely as $u = \iota_0(p_0) + e_1 u_1 + e_2 u_2$ with $p_0 \in R$ and $u_1, u_2 \in T$. From $X e_1 = 0$ and $X e_2 = e_1 X$ one obtains
+
+\begin{equation}\label{eq:17}
+\iota_0(X)\,u = \iota_0(X p_0) + e_1 \bigl(\iota_0(X)\,u_2\bigr),
+\end{equation}
+
+so $u \in \mathrm{r.ann}_T(\iota_0(X))$ if and only if $p_0 = 0$ and $u_2 \in \mathrm{r.ann}_T(\iota_0(X))$. By induction on $n \ge 0$, two consequences follow immediately from (17): first, $e_2^n e_1 \in \mathrm{r.ann}_T(\iota_0(X))$ for every $n \ge 0$; second, for every $h \in \mathrm{r.ann}_T(\iota_0(X))$ and every $j \ge 0$, the right $R$-coefficient of the pure word $e_2^j$ in $h$ equals $0$ (peeling $e_2$ off $j$ times stays in $\mathrm{r.ann}_T(\iota_0(X))$, whose degree-$0$ part vanishes). Suppose $\mathrm{r.ann}_T(\iota_0(X)) = \sum_{\nu=1}^s h^{(\nu)} T$, and choose $N$ strictly exceeding $\max_{\nu} \deg(h^{(\nu)})$. In any sum $\sum_{\nu=1}^s h^{(\nu)} q^{(\nu)}$, a contribution to the right coefficient of the word $e_2^N e_1$ can come only from a proper prefix of $e_2^N e_1$ in $h^{(\nu)}$, namely $e_2^j$ with $0 \le j < N$ (note that every right multiplier $\iota_0(r)$ sends $e_1$ to $e_1 r$ and $e_2$ to $e_2 r$, while for $r = \sum_m c_m X^m$, $r e_1 = c_0 e_1$ and $r e_2 = c_0 e_2 + c_1 e_1 X$, so no word containing $e_1$ at position $\le j < N$ can ever multiply on the right into $e_2^N e_1$). Since every $h^{(\nu)}$ has zero coefficient on $e_2^j$, the coefficient of $e_2^N e_1$ vanishes on all of $\sum_{\nu=1}^s h^{(\nu)} T$, contradicting $e_2^N e_1 \in \mathrm{r.ann}_T(\iota_0(X))$.
+
+Thus $\mathrm{r.ann}_T(\iota_0(X))$ is not finitely generated. Consequently $\iota_0(X) T$ is not finitely presented as a right $T$-module (by Schanuel's lemma on $0 \to \mathrm{r.ann}_T(\iota_0(X)) \to T \to \iota_0(X) T \to 0$), $T$ fails graded right coherence, right coherence, and regular coherence, and $M$ is not left flat (by Theorem~\ref{thm:flat}(1), or because $X \cdot e_1 = 0$). Finally, let $\chi : T \to k$ be the augmentation mapping $p \in k[X]$ to $p(0)$ and vanishing on $M$. The length-$2$ sequence
+
+\begin{equation}\label{eq:18}
+0 \longrightarrow T^2 \xrightarrow{\;A_1\;} T^3 \xrightarrow{\;A_0\;} T
+\xrightarrow{\;\chi\;} k \longrightarrow 0
+\end{equation}
+
+with generators $(\iota_0(X), e_1, e_2)$ and syzygies $\iota_0(X) e_1 = 0$ and $\iota_0(X) e_2 - e_1 \iota_0(X) = 0$ has all matrix entries in $\ker(\chi)$ and is exact both as a complex of free left $T$-modules and as a complex of free right $T$-modules (verified directly using (17) and its left-side counterpart). Proposition~\ref{prop:koszul}(1) gives $\mathrm{l.gldim}(T) \not\le 1$ and $\mathrm{r.gldim}(T) \not\le 1$, so $\mathrm{l.gldim}(T) = \mathrm{r.gldim}(T) = 2$.
+\end{proof}
+
+\section{Non-Flat Positive Regimes, Dedekind Theorem, Toric Flatness, and Blow-Up Dichotomy}
+
+\subsection{Image-subring descent, field-image maps, and idempotent flat retractions}
+
+\begin{proposition}[Image-subring syzygy-lifting criterion]\label{prop:image}
+Let $R$ be a commutative Noetherian ring and $\sigma : R \to R$ a ring endomorphism with image $S = \sigma(R)$ and restriction $\tau = \sigma|_S : S \to S$. Write $\iota_n : S[t;\tau][X_0, \dotsc, X_{n-1}] \to R[t;\sigma][X_0, \dotsc, X_{n-1}]$ for the induced homomorphism ($n \ge 0$). Suppose $S[t;\tau]$ is right Noetherian and, for all $n, q \ge 0$, $a \in S[t;\tau][X_0, \dotsc, X_{n-1}]^q$, and $h \in R[t;\sigma][X_0, \dotsc, X_{n-1}]^q$ with $\sum_{j=0}^{q-1} \iota_n(a_j) h_j = 0$, there exist $l \ge 0$, $c^{(0)}, \dotsc, c^{(l-1)} \in \mathrm{r.syz}(a)$, and $w_0, \dotsc, w_{l-1} \in R[t;\sigma][X_0, \dotsc, X_{n-1}]$ such that $h_j = \sum_{\nu=0}^{l-1} \iota_n(c^{(\nu)}_j) w_{\nu}$ for all $j$. Then $R[t;\sigma]$ is right stably coherent.
+\end{proposition}
+
+\begin{proof}
+Fix $n, q \ge 0$, put $A_S = S[t;\tau][X_0, \dotsc, X_{n-1}]$ and $A_R = R[t;\sigma][X_0, \dotsc, X_{n-1}]$, and let $f = (f_0, \dotsc, f_{q-1}) \in A_R^q$. Because $(t^m r X^{\alpha}) t = t^{m+1} \sigma(r) X^{\alpha}$ and $\sigma(r) \in S$, each product $f_j t$ has the form $\iota_n(\tilde{f}_j)$ for a unique $\tilde{f}_j \in A_S$. Decompose every $x \in K = \mathrm{r.syz}_{A_R}(f)$ uniquely as $x_j = r_j + t y_j$ with $r_j \in R_n = R[X_0, \dotsc, X_{n-1}]$ (the $t^0$-slice) and $y_j \in A_R$, so that
+\begin{equation}\label{eq:19}
+0 = \sum_{j=0}^{q-1} f_j x_j
+= \sum_{j=0}^{q-1} f_j r_j + \sum_{j=0}^{q-1} \iota_n(\tilde{f}_j)\,y_j.
+\end{equation}
+
+The projection $\{r \in R_n^q : \exists y \in A_R^q,\ r + t y \in K\}$ is an $R_n$-submodule of $R_n^q$, hence finitely generated over the Noetherian ring $R_n$ by the $t^0$-slices of finitely many elements $g^{(1)}, \dotsc, g^{(s)} \in K$. Moreover, since $S[t;\tau]$ is right Noetherian, $A_S$ is right Noetherian by the noncommutative Hilbert basis theorem, so $\mathrm{r.syz}_{A_S}(\tilde{f})$ is generated as a right $A_S$-module by finitely many tuples $u^{(1)}, \dotsc, u^{(m)}$, and each $t \iota_n(u^{(\rho)})$ belongs to $K$ by (19). Given any $x = r + t y \in K$, subtracting $\sum_{\mu=1}^s g^{(\mu)} p_{\mu}$ ($p_{\mu} \in R_n$) kills the $t^0$-slice and leaves $t y' \in K$, which obeys $\sum_{j=0}^{q-1} \iota_n(\tilde{f}_j) y'_j = 0$. By the lifting hypothesis, $y'_j = \sum_{\nu} \iota_n(c^{(\nu)}_j) w_{\nu}$ with $c^{(\nu)} \in \mathrm{r.syz}_{A_S}(\tilde{f})$; expanding each $c^{(\nu)} = \sum_{\rho=1}^m u^{(\rho)} b_{\nu,\rho}$ expresses $t y'$ as a right $A_R$-linear combination of $t \iota_n(u^{(1)}), \dotsc, t \iota_n(u^{(m)})$. Hence $K$ is finitely generated, and $R[t;\sigma]$ is right stably coherent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonflat}(1)]
+Let $R$ be commutative Noetherian with $K = \sigma(R)$ a field and $\tau = \sigma|_K : K \to K$. Every nonzero $g = \sum_{i=0}^d t^i g_i \in K[t;\tau]$ ($g_d \ne 0$) admits right Euclidean division into any $f = \sum_{i=0}^m t^i f_i$ ($m \ge d$) by subtracting $g \cdot t^{m-d} (\tau^{m-d}(g_d))^{-1} f_m$ (as $\tau^{m-d}(g_d) \in K^{\times}$ with no surjectivity needed on $\tau$), so every right ideal of $K[t;\tau]$ is principal and $K[t;\tau]$ is right Noetherian. Choosing a $K$-vector space basis $\{b_i\}_{i \in I}$ of $R$ makes $A_R = R[t;\sigma][X_0, \dotsc, X_{n-1}]$ free as a left $A_K$-module with basis $\{b_i\}_{i \in I}$ (since $(t^m s X^{\alpha}) b_i = t^m (s b_i) X^{\alpha}$ for $s \in K$), so expanding each $h_j = \sum_i \iota_n(c^{(i)}_j) b_i$ in $\sum_j \iota_n(a_j) h_j = 0$ forces $\sum_j a_j c^{(i)}_j = 0$ for every $i$, verifying Proposition~\ref{prop:image}. Combining with Theorem~\ref{thm:chiral}(1)--(2) gives stable coherence and (when $\mathrm{l.gldim}(R) \le g$) stable regular coherence with global dimensions at most $g + 1$. If $R$ is a non-field domain, then $\ker(\sigma) \ne 0$ (otherwise $R \cong K$ would be a field), so any nonzero $r \in \ker(\sigma)$ annihilates $1 \in M_{\sigma}$ and $M_{\sigma}$ is not flat. For $\alpha_p(f) = (f(0))^p$ on $K_p[X]$ ($K_p = \mathrm{Frac}(\mathbb{F}_p[u])$, $p$ prime), $\alpha_p(K_p[X]) = K_p^p$ is a field (isomorphic to $K_p$), $u^p \in K_p^p$ has no preimage under $\alpha_p|_{K_p^p}$ (since $u^p = (a/b)^{p^2}$ yields $b^{p^2} u^p = a^{p^2}$ in $\mathbb{F}_p[u]$, contradicting $p^2 \nmid p$ on degrees), $M_{\alpha_p}$ is not flat, and Proposition~\ref{prop:koszul}(2) at $X = 0$ gives exact left and right global dimension $2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonflat}(2)]
+Let $R$ be commutative Noetherian and $\sigma : R \to R$ idempotent with $R$ flat over $S = \sigma(R)$. As a homomorphic image of $R$, $S$ is commutative Noetherian, and $\sigma|_S = \mathrm{id}_S$, so $S[t;\sigma|_S] = S[t]$ and $A_S = S[t, X_0, \dotsc, X_{n-1}]$ are commutative Noetherian rings. Because $\sigma^m(s) = s$ for all $s \in S$ and $m \ge 0$, the map $A_S \otimes_S R \to A_R$ sending $(t^m X^{\alpha} s) \otimes r$ to $t^m X^{\alpha} (s r)$ is an isomorphism of left $A_S$-modules. Flatness of $R$ over $S$ is preserved by base change to $A_S$, so $A_R$ is a flat left $A_S$-module, and the equational criterion for flatness over $A_S$~\cite{lam99} immediately supplies the hypothesis of Proposition~\ref{prop:image}. Combining with Theorem~\ref{thm:chiral}(1)--(2) gives stable coherence and stable regular coherence under $\mathrm{l.gldim}(R) \le g$. For $\pi_{d,r}$ on $R_d = k[X_0, \dotsc, X_{d-1}]$ ($0 \le r < d$), one has $\pi_{d,r}^2 = \pi_{d,r}$, $R_d$ is free (hence flat) over $\pi_{d,r}(R_d) = k[X_0, \dotsc, X_{r-1}]$ on all monomials in $X_r, \dotsc, X_{d-1}$, $M_{\pi_{d,r}}$ is not flat because $X_r \cdot 1 = \pi_{d,r}(X_r) = 0$, and Proposition~\ref{prop:koszul}(2) at $c = (0, \dotsc, 0)$ yields exact left and right global dimension $d + 1$.
+\end{proof}
+
+\subsection{Unconditional Dedekind rank-$1$ theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dedekind}]
+Let $R$ be a Dedekind domain and $\sigma : R \to R$ any ring endomorphism. Every nonzero ideal $I$ of $R$ is invertible ($I I^{-1} = R$ inside $\mathrm{Frac}(R)$), so choosing $a_1, \dotsc, a_m \in I$ and $q_1, \dotsc, q_m \in I^{-1}$ with $\sum_{i=1}^m a_i q_i = 1$ yields a dual basis showing that $I$ is projective. Following Kaplansky~\cite{kap58}, let $N \subseteq R^{(J)}$ be any submodule of a free $R$-module. Well-order $J$, and for each $j \in J$ let $N_{\le j} = \{x \in N : \mathrm{supp}(x) \subseteq \{i \le j\}\}$ and $N_{< j} = \{x \in N : \mathrm{supp}(x) \subseteq \{i < j\}\}$; projection to coordinate $j$ has kernel $N_{< j}$ and maps $N_{\le j}$ onto an ideal $I_j \subseteq R$ (either $0$ or projective), yielding a splitting $N_{\le j} = N_{< j} \oplus P_j$ with $P_j$ projective. Well-founded induction over $J$ shows $N = \bigoplus_{j \in J} P_j$, so $N$ is projective. Thus every $R$-module has projective dimension at most $1$, giving $\mathrm{l.gldim}(R) \le 1$.
+
+Now examine $\mathfrak{p} = \ker(\sigma)$, which is a prime ideal of $R$ because $\sigma(R) \subseteq R$ is a domain. If $\mathfrak{p} = 0$, then $\sigma$ is injective, so $M_{\sigma}$ is torsion-free and hence flat over the Dedekind domain $R$~\cite{lam99}; Theorem~\ref{thm:flat}(1) then yields regular coherence, stable regular coherence, and left and right global dimensions at most $2$ for $R[t;\sigma]$. If $\mathfrak{p} \ne 0$, then $\mathfrak{p}$ is maximal in $R$ (every nonzero prime of a Dedekind domain is maximal), so $\sigma(R) \cong R / \mathfrak{p}$ is a field, and Theorem~\ref{thm:nonflat}(1) yields the same conclusions (requiring no surjectivity of $\sigma|_{\sigma(R)}$). Finally, $M_{\sigma}$ is flat when $\sigma$ is injective or $R$ is a field, and fails flatness when $\mathfrak{p} \ne 0$ and $R$ is not a field by Theorem~\ref{thm:nonflat}(1).
+\end{proof}
+
+\subsection{Monomial flatness and the affine origin blow-up dichotomy}
+
+Theorem~\ref{thm:toric}(1) was proved in Lemma~\ref{lem:gcd}(1).
+
+\begin{proof}[Proof of Theorem~\ref{thm:toric}(2)]
+Write $R = k[X_0, \dotsc, X_{d-1}]$ and put $\sigma_A(X^{\beta}) = X^{A \beta}$, where $(A \beta)_i = \sum_{j=0}^{d-1} A_{i,j} \beta_j$. If $A_{i,j} = e_j \delta_{i, \pi(j)}$ with $\pi$ a permutation and $e_j \ge 1$, then Euclidean division in each coordinate writes every $\alpha \in \mathbb{N}^d$ uniquely as $A \beta + \gamma$ with $0 \le \gamma_{\pi(j)} < e_j$, so $M_{\sigma_A}$ is free (hence flat) on the left and $\sigma_A$ is injective; Theorem~\ref{thm:flat}(1) and Proposition~\ref{prop:koszul}(2) at $c = (1, \dotsc, 1)$ then show that $R[t;\sigma_A]$ is a stably regular coherent domain of exact left and right global dimension $d + 1$.
+
+Conversely, suppose $M_{\sigma_A}$ is left flat. Every column $j$ contains a positive entry: if $A_{i,j} = 0$ for all $i$, then $(X_j - 1) \cdot 1 = \sigma_A(X_j) - 1 = 0$ in $M_{\sigma_A}$ with $X_j - 1 \ne 0$, contradicting torsion-freeness of a flat module. Moreover, every row $i$ contains at most one positive entry: if $A_{i, j_1} \ge 1$ and $A_{i, j_2} \ge 1$ with $j_1 \ne j_2$, write $\sigma_A(X_{j_1}) = X_i w_1$ and $\sigma_A(X_{j_2}) = X_i w_2$. The map $R \to R^2$, $h \mapsto (X_{j_2} h, -X_{j_1} h)$, is exact as the kernel of $(u, v) \mapsto X_{j_1} u + X_{j_2} v$ (since $X_{j_1}$ and $X_{j_2}$ are coprime); tensoring with the flat module $M_{\sigma_A}$ preserves exactness, so $\sigma_A(X_{j_1}) w_2 - \sigma_A(X_{j_2}) w_1 = 0$ would force $\sigma_A(X_{j_2}) \mid w_2$, contradicting $X_i w_2 = \sigma_A(X_{j_2}) \ne 0$. Assigning to each $j$ an index $\pi(j)$ with $A_{\pi(j), j} \ge 1$ therefore defines an injective self-map of $\{0, \dotsc, d - 1\}$, hence a permutation $\pi$, and uniqueness in each row forces $A_{i,j} = 0$ for $i \ne \pi(j)$, with $e_j = A_{\pi(j), j} \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:toric}(3)]
+Fix a field $k$ and $d \ge 2$, and abbreviate $R_d = k[X_0, \dotsc, X_{d-1}]$ and $\sigma = \sigma_{\mathrm{bl},d}$. For every $\alpha \in \mathbb{N}^d$ and $n \ge 0$,
+
+\begin{equation}\label{eq:20}
+\sigma^n(X^{\alpha})
+= X_0^{\alpha_0 + n (\alpha_1 + \dotsb + \alpha_{d-1})}\,X_1^{\alpha_1} \dotsm X_{d-1}^{\alpha_{d-1}}.
+\end{equation}
+
+Thus $\sigma$ is injective, $T_d = R_d[t;\sigma]$ is a domain, $M_{\sigma}$ is not left flat by Theorem~\ref{thm:toric}(2) (since row $0$ of the matrix of $\sigma$ equals $(1, 1, \dotsc, 1)$ with $d \ge 2$), and $T_d$ is left stably regular coherent of exact left and right global dimension $d + 1$ by Theorem~\ref{thm:chiral}(1)--(2) and Proposition~\ref{prop:koszul}(2) at $c = (1, \dotsc, 1)$.
+
+When $d \ge 3$, (20) gives $\sigma^n(X_1) = X_0^n X_1$ and $\sigma^n(X_2) = X_0^n X_2$, whose greatest common divisor is $g_n = X_0^n$ for all $n \ge 0$. Because $\sigma(g_n) = X_0^n$ is not divisible by $g_{n+1} = X_0^{n+1}$, Lemma~\ref{lem:gcd}(2) shows that $X_1 T_d \cap X_2 T_d$ is not finitely generated and that $T_d$ fails graded right coherence, right coherence, and regular coherence.
+
+Now let $d = 2$ and put $R = k[X_0, X_1]$. First establish one-step syzygy stabilization: for any $q \ge 0$ and any $b = (b_0, \dotsc, b_{q-1}) \in R^q$ not identically zero, choose a pair $(j_*, \alpha_*)$ with $\alpha_* = (a_*, r_*) \in \mathrm{supp}(b_{j_*})$ minimizing $r_* = \alpha_1$ first and then minimizing $a_* = \alpha_0$ among all $(j, \alpha)$ with $\alpha \in \mathrm{supp}(b_j)$, and let $\lambda \in k^{\times}$ be the coefficient of $X_0^{a_*} X_1^{r_*}$ in $b_{j_*}$. For every $n \ge a_*$, every $j < q$, and every $\alpha = (\alpha_0, \alpha_1) \in \mathrm{supp}(b_j)$, either $\alpha_1 = r_*$ and $\alpha_0 \ge a_*$ (so $\alpha_0 + n \alpha_1 \ge a_* + n r_*$), or $\alpha_1 \ge r_* + 1$ (so $\alpha_0 + n \alpha_1 \ge n r_* + n \ge a_* + n r_*$, with strict inequality when $n > a_*$). Dividing $\sigma^n(b_j)$ by $X_0^{a_* + n r_*} X_1^{r_*}$ therefore defines polynomials $v_{n, j} \in R$ ($n \ge a_*$) satisfying
+
+\begin{equation}\label{eq:21}
+\sigma^n(b_j) = X_0^{a_* + n r_*} X_1^{r_*} v_{n, j}, \qquad
+\sigma(v_{n, j}) = v_{n+1, j}, \qquad
+v_{n+1, j_*} = \lambda + X_0 h_n
+\end{equation}
+
+for some $h_n \in R$ (since every $\alpha \in \mathrm{supp}(b_{j_*}) \setminus \{\alpha_*\}$ has $\alpha_0 + (n + 1) \alpha_1 > a_* + (n + 1) r_*$). Fix any $m \ge a_*$, and let $L \subseteq R^q$ be the $R$-submodule generated by $\{(\sigma(u_0), \dotsc, \sigma(u_{q-1})) : u \in \mathrm{syz}_R(\sigma^m(b))\}$. Notice that $L$ is $X_0$-saturated inside $R^q$: if $z \in R^q$ satisfies $X_0 z \in L$, then $\sum_j v_{m+1, j} (X_0 z_j) = 0$ and hence $\sum_j v_{m+1, j} z_j = 0$ in the domain $R$. For each $i < q$, the Koszul tuple $\kappa^{(i)} \in R^q$ defined by $\kappa^{(i)}_j = \delta_{i, j} v_{m, j_*} - \delta_{j_*, j} v_{m, i}$ lies in $\mathrm{syz}_R(v_m) = \mathrm{syz}_R(\sigma^m(b))$, so $\sigma(\kappa^{(i)}) \in L$, and direct summation gives
+
+\begin{equation}\label{eq:22}
+v_{m+1, j_*} z = \sum_{i=0}^{q-1} z_i\,\sigma(\kappa^{(i)}) \in L.
+\end{equation}
+
+Using $v_{m+1, j_*} = \lambda + X_0 h_m$ from (21), one obtains $\lambda z = v_{m+1, j_*} z - h_m (X_0 z) \in L$, hence $z = \lambda^{-1} (\lambda z) \in L$. Now take any $c \in \mathrm{syz}_R(\sigma^{m+1}(b)) = \mathrm{syz}_R(v_{m+1})$, and let $K = \max_{j,\, \mu \in \mathrm{supp}(c_j)} \mu_1$. Replacing each monomial $X_0^{\mu_0} X_1^{\mu_1}$ in $c_j$ by $X_0^{K + \mu_0 - \mu_1} X_1^{\mu_1}$ (valid since $K \ge \mu_1$) defines $\tilde{c} \in R^q$ with $\sigma(\tilde{c}_j) = X_0^K c_j$ for all $j$. Then $\sigma(\sum_j v_{m, j} \tilde{c}_j) = X_0^K \sum_j v_{m+1, j} c_j = 0$, so injectivity of $\sigma$ gives $\tilde{c} \in \mathrm{syz}_R(v_m) = \mathrm{syz}_R(\sigma^m(b))$, whence $X_0^K c = \sigma(\tilde{c}) \in L$. Applying $X_0$-saturation $K$ times yields $c \in L$.
+
+Finally, let $f_j = t^{d_j} a_j \in (T_2)_{d_j}$ ($0 \le j < q$) be arbitrary homogeneous elements of $T_2$. If all $a_j = 0$, then $\mathrm{r.syz}_{T_2}(f) = T_2^q$ is finitely generated. Otherwise set $D = \max_j d_j$ and $b_j = \sigma^{D - d_j}(a_j)$ (not all zero), with threshold $a_*$ as above. For each total degree $s \ge 0$, the homogeneous slice $S_s = \{c \in R^q : \sum_{j : d_j \le s} \sigma^{s - d_j}(a_j) c_j = 0\}$ is finitely generated over the Noetherian ring $R$, lifts into $\mathrm{r.syz}_{T_2}(f)$ via $\Lambda_s(c)_j = t^{s - d_j} c_j$ (for $d_j \le s$, and $0$ otherwise), and satisfies $S_{D + m} = \mathrm{syz}_R(\sigma^m(b))$ for all $m \ge 0$. For every $m \ge a_*$ and $c \in S_{D + m + 1}$, one-step stabilization writes $c = \sum_{\nu} \sigma(u^{(\nu)}) w_{\nu}$ with $u^{(\nu)} \in S_{D + m}$, so $\Lambda_{D + m + 1}(c) = \sum_{\nu} \Lambda_{D + m}(u^{(\nu)}) (t w_{\nu})$. Because every element of $\mathrm{r.syz}_{T_2}(f)$ is the finite sum of its homogeneous slices $\Lambda_s(c^{(s)})$, the union of lifted finite $R$-generating sets of $S_0, S_1, \dotsc, S_{D + a_*}$ generates $\mathrm{r.syz}_{T_2}(f)$ as a right $T_2$-module. Hence $T_2$ is graded right coherent, and asymptotic gcd-stabilization on $k[X_0, X_1]$ follows from Theorem~\ref{thm:toric}(1).
+\end{proof}
+
+\section{Formalization}\label{sec:lean}
+
+All definitions, balanced tensor and homological foundations, auxiliary lemmas, and the $16$ exported theorems are formally verified in Lean~4 with Mathlib in \texttt{Mathoverflow431591.lean} within namespace \texttt{Mathoverflow431591}, with zero unproved assumptions and depending strictly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean} lists all $58$ public definitions, structures, inductives, and instances together with all $16$ exported theorems ($74$ public declarations in total) in strictly ascending source-line order.
+
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.32in}l>{\raggedright\arraybackslash}p{2.42in}r@{}}
+\caption{Public declarations in \texttt{Mathoverflow431591.lean}.}\label{tab:lean}\\
+\toprule
+Declaration & Kind & Summary & Line \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Kind & Summary & Line \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\leandecl{PolyExt} & \texttt{abbrev} & Central polynomial ring $S[X_j : j \in J]$ & \texttt{\#L20} \\
+\leandecl{IsLeftCoherentRing} & \texttt{def} & Left coherence of a ring & \texttt{\#L25} \\
+\leandecl{IsRightCoherentRing} & \texttt{def} & Right coherence via $S^{\mathrm{op}}$ & \texttt{\#L30} \\
+\leandecl{IsCoherentRing} & \texttt{def} & Two-sided coherence & \texttt{\#L34} \\
+\leandecl{IsLeftStablyCoherentRing} & \texttt{def} & Left stable coherence & \texttt{\#L39} \\
+\leandecl{IsRightStablyCoherentRing} & \texttt{def} & Right stable coherence & \texttt{\#L44} \\
+\leandecl{IsStablyCoherentRing} & \texttt{def} & Two-sided stable coherence & \texttt{\#L49} \\
+\leandecl{HasFGLeftProjRes} & \texttt{inductive} & Finite f.g. projective resolution & \texttt{\#L54} \\
+\leandecl{IsLeftRegularCoherentRing} & \texttt{def} & Left regular coherence & \texttt{\#L67} \\
+\leandecl{IsRightRegularCoherentRing} & \texttt{def} & Right regular coherence & \texttt{\#L73} \\
+\leandecl{IsRegularCoherentRing} & \texttt{def} & Two-sided regular coherence & \texttt{\#L78} \\
+\leandecl{IsLeftStablyRegularCoherentRing} & \texttt{def} & Left stable regular coherence & \texttt{\#L83} \\
+\leandecl{IsRightStablyRegularCoherentRing} & \texttt{def} & Right stable regular coherence & \texttt{\#L89} \\
+\leandecl{IsStablyRegularCoherentRing} & \texttt{def} & Two-sided stable regular coherence & \texttt{\#L94} \\
+\leandecl{LeftProjDimLE} & \texttt{inductive} & Left projective dimension $\le n$ & \texttt{\#L99} \\
+\leandecl{LeftGlobalDimLE} & \texttt{def} & Left global dimension $\le g$ & \texttt{\#L111} \\
+\leandecl{RightGlobalDimLE} & \texttt{def} & Right global dimension $\le g$ & \texttt{\#L116} \\
+\leandecl{ExactLeftGlobalDim} & \texttt{def} & Exact left global dimension $g$ & \texttt{\#L121} \\
+\leandecl{ExactRightGlobalDim} & \texttt{def} & Exact right global dimension $g$ & \texttt{\#L126} \\
+\leandecl{principalRightIdeal} & \texttt{def} & Principal right ideal $a S$ & \texttt{\#L130} \\
+\leandecl{rightAnnihilatorIdeal} & \texttt{def} & Right annihilator $\mathrm{r.ann}_S(a)$ & \texttt{\#L135} \\
+\leandecl{bimodTensorKer} & \texttt{def} & Balanced tensor relation subgroup & \texttt{\#L147} \\
+\leandecl{BimodTensor} & \texttt{abbrev} & Balanced tensor product $N \otimes_R M$ & \texttt{\#L159} \\
+\leandecl{bimodTmul} & \texttt{def} & Elementary tensor $n \otimes_R m$ & \texttt{\#L164} \\
+\leandecl{IsLeftFlatMod} & \texttt{def} & Noncommutative left flatness & \texttt{\#L172} \\
+\leandecl{IsCentralBimodule} & \texttt{def} & $k$-central $(R,R)$-bimodule & \texttt{\#L182} \\
+\leandecl{IsGCD} & \texttt{def} & Greatest common divisor predicate & \texttt{\#L188} \\
+\leandecl{IsIndecomposableBimodule} & \texttt{def} & Indecomposable $(R,R)$-bimodule & \texttt{\#L193} \\
+\leandecl{TensorRingRel} & \texttt{inductive} & Defining relations of $T_R(M)$ & \texttt{\#L204} \\
+\leandecl{TensorRing} & \texttt{abbrev} & Tensor algebra $T_R(M)$ & \texttt{\#L228} \\
+\leandecl{tensorRingIota0} & \texttt{def} & Degree-$0$ inclusion $\iota_0$ & \texttt{\#L233} \\
+\leandecl{tensorRingIota1} & \texttt{def} & Degree-$1$ inclusion $\iota_1$ & \texttt{\#L250} \\
+\leandecl{IsTensorRingOf} & \texttt{def} & Universal property of $T_R(M)$ & \texttt{\#L262} \\
+\leandecl{tensorRingHomog} & \texttt{def} & Homogeneous part $T_R(M)_n$ & \texttt{\#L274} \\
+\leandecl{rightSyzygySubmodule} & \texttt{def} & Right syzygy module $\mathrm{r.syz}(f)$ & \texttt{\#L282} \\
+\leandecl{IsGradedRightCoherentTensorRing} & \texttt{def} & Graded right coherence of $T_R(M)$ & \texttt{\#L301} \\
+\leandecl{EndoBimodule} & \texttt{structure} & Rank-$1$ bimodule $M_{\sigma}$ & \texttt{\#L310} \\
+\leandecl{instAddCommGroupEndoBimodule} & \texttt{instance} & Additive group on $M_{\sigma}$ & \texttt{\#L315} \\
+\leandecl{instLeftModuleEndoBimodule} & \texttt{instance} & Left $R$-action via $\sigma$ & \texttt{\#L336} \\
+\leandecl{instRightModuleEndoBimodule} & \texttt{instance} & Standard right $R$-action & \texttt{\#L352} \\
+\leandecl{instSMulCommEndoBimodule} & \texttt{instance} & Bimodule compatibility on $M_{\sigma}$ & \texttt{\#L365} \\
+\leandecl{SkewPoly} & \texttt{abbrev} & Skew polynomial ring $R[t;\sigma]$ & \texttt{\#L371} \\
+\leandecl{monomialEndo} & \texttt{def} & Monomial map $\sigma_A$ on $k[X_i]$ & \texttt{\#L377} \\
+\leandecl{surfaceEndo} & \texttt{def} & Planar map $(X_0^2, X_0 X_1)$ & \texttt{\#L384} \\
+\leandecl{upperTriEndo} & \texttt{def} & Family $(X_0^a, X_0^b X_1^c)$ & \texttt{\#L390} \\
+\leandecl{symToricEndo} & \texttt{def} & Symmetric map $(X_0^2 X_1, X_0 X_1^2)$ & \texttt{\#L396} \\
+\leandecl{blowupEndo} & \texttt{def} & Affine origin blow-up $\sigma_{\mathrm{bl},d}$ & \texttt{\#L402} \\
+\leandecl{coordProjEndo} & \texttt{def} & Coordinate projection $\pi_{d,r}$ & \texttt{\#L409} \\
+\leandecl{polyPowEndo} & \texttt{def} & Power map $X \mapsto X^e$ on $k[X]$ & \texttt{\#L415} \\
+\leandecl{InfRatField} & \texttt{abbrev} & Field $\mathrm{Frac}(\mathbb{F}_p[u_0, u_1, \dotsc])$ & \texttt{\#L421} \\
+\leandecl{UniRatField} & \texttt{abbrev} & Field $\mathrm{Frac}(\mathbb{F}_p[u])$ & \texttt{\#L426} \\
+\leandecl{infRatPolyFrobEndo} & \texttt{def} & Frobenius $\varphi_p$ on $F_p[X]$ & \texttt{\#L431} \\
+\leandecl{frobAugEndo} & \texttt{def} & Frobenius augmentation $\alpha_p$ & \texttt{\#L438} \\
+\leandecl{CurveRankTwoBimodule} & \texttt{structure} & Rank-$2$ bimodule over $k[X]$ & \texttt{\#L447} \\
+\leandecl{instAddCommGroupCurveRankTwo} & \texttt{instance} & Additive group on rank-$2$ witness & \texttt{\#L454} \\
+\leandecl{instLeftModuleCurveRankTwo} & \texttt{instance} & Left $k[X]$-action on rank-$2$ witness & \texttt{\#L483} \\
+\leandecl{instRightModuleCurveRankTwo} & \texttt{instance} & Right $k[X]$-action on rank-$2$ witness & \texttt{\#L572} \\
+\leandecl{instSMulCommCurveRankTwo} & \texttt{instance} & Bimodule compatibility on rank-$2$ witness & \texttt{\#L594} \\
+\leandecl{coherent\_and\_regular\_coherent\_foundations} & \texttt{thm} & Theorem~\ref{thm:found}(1) & \texttt{\#L9304} \\
+\leandecl{tensorRing\_universal\_and\_invariance} & \texttt{thm} & Theorem~\ref{thm:found}(2) & \texttt{\#L9337} \\
+\leandecl{tensorRing\_left\_stably\_coherent} & \texttt{thm} & Theorem~\ref{thm:chiral}(1) & \texttt{\#L9362} \\
+\leandecl{tensorRing\_globalDim\_and\_left\_stably\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:chiral}(2) & \texttt{\#L9373} \\
+\leandecl{tensorRing\_two\_sided\_projective\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:chiral}(3) & \texttt{\#L9395} \\
+\leandecl{tensorRing\_emerton\_two\_sided\_stably\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:flat}(1) & \texttt{\#L9423} \\
+\leandecl{non\_noetherian\_stably\_regular\_coherent\_separations} & \texttt{thm} & Theorem~\ref{thm:flat}(2)--(3) & \texttt{\#L9480} \\
+\leandecl{surfaceEndo\_disproves\_right\_regular\_coherence} & \texttt{thm} & Theorem~\ref{thm:counter}(1) (plane) & \texttt{\#L9509} \\
+\leandecl{planar\_toric\_non\_right\_coherence\_and\_sharpness} & \texttt{thm} & Theorem~\ref{thm:counter}(1) (toric) & \texttt{\#L9606} \\
+\leandecl{curveRankTwo\_disproves\_right\_regular\_coherence} & \texttt{thm} & Theorem~\ref{thm:counter}(2) & \texttt{\#L9649} \\
+\leandecl{field\_image\_two\_sided\_stably\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:nonflat}(1) & \texttt{\#L9680} \\
+\leandecl{idempotent\_flat\_retraction\_stably\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:nonflat}(2) & \texttt{\#L9715} \\
+\leandecl{dedekind\_rank\_one\_unconditional\_regular\_coherent} & \texttt{thm} & Theorem~\ref{thm:dedekind} & \texttt{\#L9749} \\
+\leandecl{ufd\_gcd\_stabilization\_of\_right\_coherent} & \texttt{thm} & Theorem~\ref{thm:toric}(1) & \texttt{\#L9771} \\
+\leandecl{monomialEndo\_flat\_iff\_generalized\_perm} & \texttt{thm} & Theorem~\ref{thm:toric}(2) & \texttt{\#L9783} \\
+\leandecl{blowup\_graded\_right\_coherence\_dichotomy} & \texttt{thm} & Theorem~\ref{thm:toric}(3) & \texttt{\#L9823} \\
+\end{longtable}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{ber78}
+G.~M.~Bergman and W.~Dicks, \emph{Universal derivations and universal ring constructions}, Pacific J.\ Math.\ \textbf{79} (1978), no.~2, 293--337. \url{https://doi.org/10.2140/pjm.1978.79.293}
+
+\bibitem{bha19}
+B.~Bhatt and J.~Lurie, \emph{A Riemann--Hilbert correspondence in positive characteristic}, Camb.\ J.\ Math.\ \textbf{7} (2019), no.~1--2, 71--217. \url{https://doi.org/10.4310/CJM.2019.v7.n1.a3}
+
+\bibitem{bra20}
+O.~Braunling, \emph{Frobenius line invariance of algebraic $K$-theory}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{373} (2020), no.~11, 8197--8217. \url{https://doi.org/10.1090/tran/8231}
+
+\bibitem{cha60}
+S.~U.~Chase, \emph{Direct products of modules}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{97} (1960), no.~3, 457--473. \url{https://doi.org/10.1090/S0002-9947-1960-0120260-3}
+
+\bibitem{che20}
+X.-W.~Chen and M.~Lu, \emph{Gorenstein homological properties of tensor rings}, Nagoya Math.\ J.\ \textbf{237} (2020), 188--208. \url{https://doi.org/10.1017/nmj.2018.19}
+
+\bibitem{cho73}
+K.~G.~Choo, K.~Y.~Lam, and E.~Luft, \emph{On free product of rings and the coherence property}, Algebraic $K$-Theory, II: Classical Algebraic $K$-Theory, and Connections with Arithmetic (Seattle, 1972), Lecture Notes in Math., vol.~342, Springer, Berlin, 1973, pp.~135--143. \url{https://doi.org/10.1007/BFb0073724}
+
+\bibitem{di25}
+Z.~Di, L.~Liang, Z.~Song, and G.~Tang, \emph{Gorenstein homological modules over tensor rings}, preprint, 2025. \url{https://arxiv.org/abs/2504.21349}
+
+\bibitem{eme08}
+M.~Emerton, \emph{On a class of coherent rings, with applications to the smooth representation theory of $\mathrm{GL}_2(\mathbf{Q}_p)$ in characteristic $p$}, unpublished note, May~19, 2008. \url{https://www.math.uchicago.edu/~emerton/pdffiles/frob.pdf}
+
+\bibitem{fie69}
+K.~L.~Fields, \emph{On the global dimension of skew polynomial rings}, J.\ Algebra \textbf{13} (1969), no.~1, 1--4. \url{https://doi.org/10.1016/0021-8693(69)90002-7}
+
+\bibitem{fie70}
+K.~L.~Fields, \emph{On the global dimension of skew polynomial rings---an addendum}, J.\ Algebra \textbf{14} (1970), no.~4, 528--530. \url{https://doi.org/10.1016/0021-8693(70)90100-6}
+
+\bibitem{ger74}
+S.~M.~Gersten, \emph{$K$-theory of free rings}, Comm.\ Algebra \textbf{1} (1974), no.~1, 39--64. \url{https://doi.org/10.1080/00927877408548608}
+
+\bibitem{gla89}
+S.~Glaz, \emph{Commutative Coherent Rings}, Lecture Notes in Math., vol.~1371, Springer, Berlin, 1989. \url{https://doi.org/10.1007/BFb0084570}
+
+\bibitem{goo04}
+K.~R.~Goodearl and R.~B.~Warfield, Jr., \emph{An Introduction to Noncommutative Noetherian Rings}, 2nd ed., London Math.\ Soc.\ Stud.\ Texts, vol.~61, Cambridge Univ.\ Press, Cambridge, 2004. \url{https://doi.org/10.1017/CBO9780511841699}
+
+\bibitem{kap58}
+I.~Kaplansky, \emph{Projective modules}, Ann.\ of Math.\ (2) \textbf{68} (1958), no.~2, 372--377. \url{https://doi.org/10.2307/1970252}
+
+\bibitem{kun69}
+E.~Kunz, \emph{Characterizations of regular local rings of characteristic $p$}, Amer.\ J.\ Math.\ \textbf{91} (1969), no.~3, 772--784. \url{https://doi.org/10.2307/2373351}
+
+\bibitem{lam99}
+T.~Y.~Lam, \emph{Lectures on Modules and Rings}, Grad.\ Texts in Math., vol.~189, Springer, New York, 1999. \url{https://doi.org/10.1007/978-1-4612-0525-8}
+
+\bibitem{ma14}
+L.~Ma, \emph{Finiteness properties of local cohomology for $F$-pure local rings}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2014} (2014), no.~20, 5489--5509. \url{https://doi.org/10.1093/imrn/rnt130}
+
+\bibitem{min18}
+H.~Minamoto, \emph{A criterion for graded coherence of tensor algebras and applications to higher dimensional AR-theory}, Eur.\ J.\ Math.\ \textbf{4} (2018), no.~2, 612--621. \url{https://doi.org/10.1007/s40879-017-0202-0}
+
+\bibitem{sou70}
+J.-P.~Soublin, \emph{Anneaux et modules coh\'erents}, J.\ Algebra \textbf{15} (1970), no.~4, 455--472. \url{https://doi.org/10.1016/0021-8693(70)90050-5}
+
+\bibitem{wal78}
+F.~Waldhausen, \emph{Algebraic $K$-theory of generalized free products, Part 1}, Ann.\ of Math.\ (2) \textbf{108} (1978), no.~2, 135--204. \url{https://doi.org/10.2307/1971165}
+
+\bibitem{wei94}
+C.~A.~Weibel, \emph{An Introduction to Homological Algebra}, Cambridge Stud.\ Adv.\ Math., vol.~38, Cambridge Univ.\ Press, Cambridge, 1994. \url{https://doi.org/10.1017/CBO9781139644136}
+
+\bibitem{wil22}
+Willie~C, \emph{Regular coherence of tensor algebras}, MathOverflow question 431591, October~1, 2022. \url{https://mathoverflow.net/questions/431591}
+
+\end{thebibliography}
+
+\end{document}

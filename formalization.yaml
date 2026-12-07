@@ -1,0 +1,354 @@
+version: "v0.4"
+
+project:
+  name: mathoverflow-431591
+  description: >-
+    Lean 4 formalization establishing a chiral structure theory and sharp
+    positive and negative regimes for coherence, stable coherence, graded
+    coherence, global dimension, and regular coherence of tensor algebras
+    T_R(M), addressing MathOverflow question 431591 (posed by Willie C,
+    October 2022). Proves that whenever M is right projective over R, both
+    left and right global dimensions of T_R(M) are bounded by gldim(R) + 1,
+    and T_R(M) is unconditionally left stably coherent when R is left
+    Noetherian (hence left stably regular coherent when R has finite left
+    global dimension); proves two-sided stable coherence and regular
+    coherence when M is either two-sided projective or right finitely
+    generated and left flat over right Noetherian R, together with
+    characteristic-free and imperfect-Frobenius non-Noetherian two-sided
+    stably regular coherent domains of exact global dimension 2; disproves
+    two-sided regular coherence over smooth affine surfaces (rank 1, exact
+    global dimension 3, including upper-triangular and symmetric toric
+    families with sharp (2, 2, 1) threshold) and smooth curves (rank 2
+    indecomposable k-central bimodule, exact global dimension 2); proves
+    non-flat two-sided stable regular coherence for field-image
+    endomorphisms, idempotent flat retractions, and all rank-1 skew
+    polynomial rings over arbitrary Dedekind domains; and establishes UFD
+    gcd-stabilization necessity, generalized-permutation characterization
+    of flat monomial endomorphisms, and the sharp d = 2 versus d >= 3
+    graded right coherence dichotomy for affine origin blow-ups.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.AC
+    - math.KT
+    - math.RA
+  msc2020:
+    - "13D05"
+    - "16E10"
+    - "16E60"
+    - "16S36"
+    - "16S80"
+    - "18G10"
+
+sources:
+  - type: forum
+    title: "Regular coherence of tensor algebras"
+    authors:
+      - Willie C
+    location: "https://mathoverflow.net/questions/431591"
+    relationship: background
+    note: >-
+      MathOverflow question 431591 (asked October 1, 2022) investigating
+      criteria for regular coherence of tensor algebras T_R(M) and skew
+      polynomial rings R[t; sigma] beyond finite generation and flatness.
+    license: CC-BY-SA-4.0
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "Regular Coherence of Tensor Algebras"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/mathoverflow_431591.pdf"
+    relationship: other
+    note: >-
+      Self-contained 22-page companion paper bundled at
+      paper/mathoverflow_431591.tex and paper/mathoverflow_431591.pdf with
+      line-anchored correspondence to Mathoverflow431591.lean across all 58
+      public definitions, structures, inductives, and instances and all 16
+      exported theorems, including candid discussion of open ungraded right
+      coherence of k[X_0, X_1][t; sigma_{bl,2}].
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 16 exported
+    theorems in comparator.json against Challenge.lean.
+
+alignment:
+  namespace: Mathoverflow431591
+  entrypoints:
+    - Mathoverflow431591.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: Mathoverflow431591.PolyExt
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L20. Central polynomial ring S[X_j : j in J]."
+    - lean: Mathoverflow431591.IsLeftCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L25. Left coherence of a ring."
+    - lean: Mathoverflow431591.IsRightCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L30. Right coherence via S^op."
+    - lean: Mathoverflow431591.IsCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L34. Two-sided coherence."
+    - lean: Mathoverflow431591.IsLeftStablyCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L39. Left stable coherence."
+    - lean: Mathoverflow431591.IsRightStablyCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L44. Right stable coherence."
+    - lean: Mathoverflow431591.IsStablyCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L49. Two-sided stable coherence."
+    - lean: Mathoverflow431591.HasFGLeftProjRes
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L54. Finite f.g. projective resolution."
+    - lean: Mathoverflow431591.IsLeftRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L67. Left regular coherence."
+    - lean: Mathoverflow431591.IsRightRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L73. Right regular coherence."
+    - lean: Mathoverflow431591.IsRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L78. Two-sided regular coherence."
+    - lean: Mathoverflow431591.IsLeftStablyRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L83. Left stable regular coherence."
+    - lean: Mathoverflow431591.IsRightStablyRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L89. Right stable regular coherence."
+    - lean: Mathoverflow431591.IsStablyRegularCoherentRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L94. Two-sided stable regular coherence."
+    - lean: Mathoverflow431591.LeftProjDimLE
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L99. Left projective dimension <= n."
+    - lean: Mathoverflow431591.LeftGlobalDimLE
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L111. Left global dimension <= g."
+    - lean: Mathoverflow431591.RightGlobalDimLE
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L116. Right global dimension <= g."
+    - lean: Mathoverflow431591.ExactLeftGlobalDim
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L121. Exact left global dimension g."
+    - lean: Mathoverflow431591.ExactRightGlobalDim
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L126. Exact right global dimension g."
+    - lean: Mathoverflow431591.principalRightIdeal
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L130. Principal right ideal a S."
+    - lean: Mathoverflow431591.rightAnnihilatorIdeal
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L135. Right annihilator r.ann_S(a)."
+    - lean: Mathoverflow431591.bimodTensorKer
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L147. Balanced tensor relation subgroup."
+    - lean: Mathoverflow431591.BimodTensor
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L159. Balanced tensor product N tensor_R M."
+    - lean: Mathoverflow431591.bimodTmul
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L164. Elementary tensor n tensor_R m."
+    - lean: Mathoverflow431591.IsLeftFlatMod
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L172. Noncommutative left flatness."
+    - lean: Mathoverflow431591.IsCentralBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L182. k-central (R,R)-bimodule."
+    - lean: Mathoverflow431591.IsGCD
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L188. Greatest common divisor predicate."
+    - lean: Mathoverflow431591.IsIndecomposableBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L193. Indecomposable (R,R)-bimodule."
+    - lean: Mathoverflow431591.TensorRingRel
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L204. Defining relations of T_R(M)."
+    - lean: Mathoverflow431591.TensorRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L228. Tensor algebra T_R(M)."
+    - lean: Mathoverflow431591.tensorRingIota0
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L233. Degree-0 inclusion iota_0."
+    - lean: Mathoverflow431591.tensorRingIota1
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L250. Degree-1 inclusion iota_1."
+    - lean: Mathoverflow431591.IsTensorRingOf
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L262. Universal property of T_R(M)."
+    - lean: Mathoverflow431591.tensorRingHomog
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L274. Homogeneous part T_R(M)_n."
+    - lean: Mathoverflow431591.rightSyzygySubmodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L282. Right syzygy module r.syz(f)."
+    - lean: Mathoverflow431591.IsGradedRightCoherentTensorRing
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L301. Graded right coherence of T_R(M)."
+    - lean: Mathoverflow431591.EndoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L310. Rank-1 bimodule M_sigma."
+    - lean: Mathoverflow431591.instAddCommGroupEndoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L315. Additive group on M_sigma."
+    - lean: Mathoverflow431591.instLeftModuleEndoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L336. Left R-action via sigma."
+    - lean: Mathoverflow431591.instRightModuleEndoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L352. Standard right R-action."
+    - lean: Mathoverflow431591.instSMulCommEndoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L365. Bimodule compatibility on M_sigma."
+    - lean: Mathoverflow431591.SkewPoly
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L371. Skew polynomial ring R[t;sigma]."
+    - lean: Mathoverflow431591.monomialEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L377. Monomial map sigma_A on k[X_i]."
+    - lean: Mathoverflow431591.surfaceEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L384. Planar map (X_0^2, X_0 X_1)."
+    - lean: Mathoverflow431591.upperTriEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L390. Family (X_0^a, X_0^b X_1^c)."
+    - lean: Mathoverflow431591.symToricEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L396. Symmetric map (X_0^2 X_1, X_0 X_1^2)."
+    - lean: Mathoverflow431591.blowupEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L402. Affine origin blow-up sigma_bl,d."
+    - lean: Mathoverflow431591.coordProjEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L409. Coordinate projection pi_d,r."
+    - lean: Mathoverflow431591.polyPowEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L415. Power map X mapsto X^e on k[X]."
+    - lean: Mathoverflow431591.InfRatField
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L421. Field Frac(F_p[u_0, u_1, dotsc])."
+    - lean: Mathoverflow431591.UniRatField
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L426. Field Frac(F_p[u])."
+    - lean: Mathoverflow431591.infRatPolyFrobEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L431. Frobenius phi_p on F_p[X]."
+    - lean: Mathoverflow431591.frobAugEndo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L438. Frobenius augmentation alpha_p."
+    - lean: Mathoverflow431591.CurveRankTwoBimodule
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L447. Rank-2 bimodule over k[X]."
+    - lean: Mathoverflow431591.instAddCommGroupCurveRankTwo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L454. Additive group on rank-2 witness."
+    - lean: Mathoverflow431591.instLeftModuleCurveRankTwo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L483. Left k[X]-action on rank-2 witness."
+    - lean: Mathoverflow431591.instRightModuleCurveRankTwo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L572. Right k[X]-action on rank-2 witness."
+    - lean: Mathoverflow431591.instSMulCommCurveRankTwo
+      source: "paper/mathoverflow_431591.pdf (Section 6, Table 2)"
+      note: "Mathoverflow431591.lean:L594. Bimodule compatibility on rank-2 witness."
+  statements:
+    - lean: Mathoverflow431591.coherent_and_regular_coherent_foundations
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.1)"
+      note: "Mathoverflow431591.lean:L9304. Theorem 1.1(1)."
+    - lean: Mathoverflow431591.tensorRing_universal_and_invariance
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.1)"
+      note: "Mathoverflow431591.lean:L9337. Theorem 1.1(2)."
+    - lean: Mathoverflow431591.tensorRing_left_stably_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.2)"
+      note: "Mathoverflow431591.lean:L9362. Theorem 1.2(1)."
+    - lean: Mathoverflow431591.tensorRing_globalDim_and_left_stably_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.2)"
+      note: "Mathoverflow431591.lean:L9373. Theorem 1.2(2)."
+    - lean: Mathoverflow431591.tensorRing_two_sided_projective_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.2)"
+      note: "Mathoverflow431591.lean:L9395. Theorem 1.2(3)."
+    - lean: Mathoverflow431591.tensorRing_emerton_two_sided_stably_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.3)"
+      note: "Mathoverflow431591.lean:L9423. Theorem 1.3(1)."
+    - lean: Mathoverflow431591.non_noetherian_stably_regular_coherent_separations
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.3)"
+      note: "Mathoverflow431591.lean:L9480. Theorem 1.3(2)--(3)."
+    - lean: Mathoverflow431591.surfaceEndo_disproves_right_regular_coherence
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.4)"
+      note: "Mathoverflow431591.lean:L9509. Theorem 1.4(1) (plane)."
+    - lean: Mathoverflow431591.planar_toric_non_right_coherence_and_sharpness
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.4)"
+      note: "Mathoverflow431591.lean:L9606. Theorem 1.4(1) (toric)."
+    - lean: Mathoverflow431591.curveRankTwo_disproves_right_regular_coherence
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.4)"
+      note: "Mathoverflow431591.lean:L9649. Theorem 1.4(2)."
+    - lean: Mathoverflow431591.field_image_two_sided_stably_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.5)"
+      note: "Mathoverflow431591.lean:L9680. Theorem 1.5(1)."
+    - lean: Mathoverflow431591.idempotent_flat_retraction_stably_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.5)"
+      note: "Mathoverflow431591.lean:L9715. Theorem 1.5(2)."
+    - lean: Mathoverflow431591.dedekind_rank_one_unconditional_regular_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.6)"
+      note: "Mathoverflow431591.lean:L9749. Theorem 1.6."
+    - lean: Mathoverflow431591.ufd_gcd_stabilization_of_right_coherent
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.7)"
+      note: "Mathoverflow431591.lean:L9771. Theorem 1.7(1)."
+    - lean: Mathoverflow431591.monomialEndo_flat_iff_generalized_perm
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.7)"
+      note: "Mathoverflow431591.lean:L9783. Theorem 1.7(2)."
+    - lean: Mathoverflow431591.blowup_graded_right_coherence_dichotomy
+      type: theorem
+      source: "paper/mathoverflow_431591.pdf (Theorem 1.7)"
+      note: "Mathoverflow431591.lean:L9823. Theorem 1.7(3)."

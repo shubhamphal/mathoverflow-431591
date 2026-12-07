@@ -6,12 +6,12 @@ public import Mathlib.RingTheory.DedekindDomain.Ideal.Basic
 public import Mathlib.RingTheory.Smooth.Basic
 
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.RingTheory.Flat.TorsionFree
 
 @[expose] public section
 
 namespace Mathoverflow431591
-
 universe u
 
 /-- Commuting polynomial extension `S[X_j : j in J]` over an arbitrary (not necessarily
@@ -3538,12 +3538,12 @@ private def eN (A B : Type u) :
  invFun p:=p.1.mapDomain Sum.inl+p.2.mapDomain inr
  left_inv f:=by
   ext x;rcases x with a | b
-  · simp[mapDomain_apply Sum.inl_injective,Finsupp.mapDomain_of_notMem_range]
-  · simp[mapDomain_apply Sum.inr_injective,Finsupp.mapDomain_of_notMem_range]
+  · simp[Finsupp.mapDomain_apply Sum.inl_injective,Finsupp.mapDomain_of_notMem_range]
+  · simp[Finsupp.mapDomain_apply Sum.inr_injective,Finsupp.mapDomain_of_notMem_range]
  right_inv p:=by
   rcases p with⟨c,d⟩
   apply Prod.ext <;> ext x <;>
-   simp[mapDomain_apply Sum.inl_injective,mapDomain_apply Sum.inr_injective,
+   simp[Finsupp.mapDomain_apply Sum.inl_injective,Finsupp.mapDomain_apply Sum.inr_injective,
     Finsupp.mapDomain_of_notMem_range]
  map_add' f g:=by apply Prod.ext <;> ext x <;> simp
 private def eU (T : Type u) [Ring T] :
@@ -4247,11 +4247,11 @@ private lemma c5 (R M : Type u) [gS R] [gq M] [gr R M] :
   exact⟨⟨⟨p,invF,fun z=>hZ (aq (g₁:=invF.comp p) (g₂:=AddMonoidHom.id _) fun n m=>by
      change invF (p (gv R n m))=gv R n m;have B:p (gv R n m)=n ⊗ₜ[R] m:=b0 R _ _ n m
      rw[B];exact TensorProduct.lift.tmul (f':=i) n m) z,
-   fun z=>TensorProduct.induction_on z (by rw[map_zero,map_zero])
-    (fun n m=>by
+   fun z=>by induction z using TensorProduct.induction_on with | zero=>rw[map_zero,map_zero]
+    | tmul n m=>
      have v:invF (n ⊗ₜ[R] m)=gv R n m :=TensorProduct.lift.tmul (f':=i) n m
-     rw[v];exact b0 R _ _ n m)
-    (fun x y G E=>by rw[map_add,map_add,G,E])⟩,
+     rw[v];exact b0 R _ _ n m
+    | add x y G E=>rw[map_add,map_add,G,E]⟩,
    map_add p⟩,fun n m=>show p (gv R n m)=n ⊗ₜ[R] m from b0 R _ _ n m,
    fun n m=>TensorProduct.lift.tmul (f':=i) n m⟩
  let c (N:Type u) [gq N] [gr R N]:=Classical.choose (o N)
@@ -4268,10 +4268,10 @@ private lemma c5 (R M : Type u) [gS R] [gq M] [gr R M] :
    have q:=h g d w A
    have j:∀ z,c d (az w (ii:M →ₗ[R] M) ((c g).symm z)) =
     rTensor M f z:=fun z =>
-    TensorProduct.induction_on z (by rw[map_zero,map_zero,map_zero,map_zero])
-     (fun n m=>by
-      rw[k,aA,id_apply,rTensor_tmul];exact l d (f n) m)
-     (fun a b F H=>by rw[map_add,map_add,map_add,map_add,F,H])
+    by induction z using TensorProduct.induction_on with
+     | zero=>rw[map_zero,map_zero,map_zero,map_zero]
+     | tmul n m=>rw[k,aA,id_apply,rTensor_tmul];exact l d (f n) m
+     | add a b F H=>rw[map_add,map_add,map_add,map_add,F,H]
    intro x y hxy;apply(c g).symm.injective;apply q;apply(c d).injective
    rw[j x,j y,hxy]
  · intro h g d _ _ _ _ f A;let _:gr R g:=av (b7 R).toRingHom g;let _:gr R d:=av (b7 R).toRingHom d
@@ -4972,9 +4972,9 @@ private lemma fE {R M : Type u} [gS R] [gq M] [gr R M]
   rw[k,h,zero_tmul]
  rcases(E z).1 G with⟨w,hw⟩
  have b:∃(l:ℕ) (u:Fin l->K) (y:Fin l->M),w=∑ O,tmul R (y O) (u O):=by
-  refine TensorProduct.induction_on w ⟨0,elim0,elim0,by simp⟩
-   (fun m u=>⟨1,fun _=>u,fun _=>m,by simp⟩) ?_
-  rintro _ _ ⟨e,o,f,rfl⟩ ⟨D,B,s,rfl⟩
+  induction w using TensorProduct.induction_on with | zero=>exact⟨0,elim0,elim0,by simp⟩
+   | tmul m u=>exact⟨1,fun _=>u,fun _=>m,by simp⟩
+   | add _ _ ih1 ih2=>rcases ih1,ih2 with⟨⟨e,o,f,rfl⟩,⟨D,B,s,rfl⟩⟩
   refine⟨e+D,addCases o B,addCases f s,?_⟩
   rw[sum_univ_add];simp
  rcases b with⟨l,u,y,rfl⟩
@@ -8374,10 +8374,10 @@ private lemma cS {R : Type u} [gS R] [IsNoetherianRing R]
   let U:gU S A R →ₗ[A] B :={
     toFun:=TensorProduct.lift Q,
     map_add':=map_add _,
-    map_smul':=fun a z=>TensorProduct.induction_on z (by rw[smul_zero,map_zero,smul_zero])
-     (fun x r=>by
-      change ι (a*x)*single 0 (aG 0 r) =ι a*(ι x*single 0 (aG 0 r));rw[map_mul,mul_assoc])
-     (fun u v hu hv=>by rw[smul_add,map_add,map_add,smul_add,hu,hv])}
+    map_smul':=fun a z=>by induction z using TensorProduct.induction_on with
+     | zero=>rw[smul_zero,map_zero,smul_zero] | tmul x r=>
+      change ι (a*x)*single 0 (aG 0 r) =ι a*(ι x*single 0 (aG 0 r));rw[map_mul,mul_assoc]
+     | add u v hu hv=>rw[smul_add,map_add,map_add,smul_add,hu,hv]}
   let g:(J →₀ ℕ)->au R σ →+ gU S A R:=fun α =>
    ⟨⟨fun u=>liftAddHom (fun m =>
     ⟨⟨fun r =>
@@ -8415,8 +8415,8 @@ private lemma cS {R : Type u} [gS R] [IsNoetherianRing R]
      rw[K,map_add,add_mul,map_add];exact(i1 (· + ·) F o).trans (add_tmul _ _ r).symm
     | single m s=>exact k2 α m s r
   have k6:LeftInverse f U:=fun z =>
-   TensorProduct.induction_on z (by rw[map_zero,map_zero]) I
-    (fun u v hu hv=>by rw[map_add,map_add,hu,hv])
+   by induction z using TensorProduct.induction_on with | zero=>rw[map_zero,map_zero]
+    | tmul x r=>exact I x r | add u v hu hv=>rw[map_add,map_add,hu,hv]
   have k7:RightInverse f U:=fun z=>by
    induction z using AddMonoidAlgebra.induction_linear with
    | zero=>exact map_zero U

@@ -7725,8 +7725,8 @@ private lemma fx (k : Type u) [h4 k] :
    rcases ih (sh₂ a) (sh₂ b) (P ha).2 (P hb).2 kT with⟨w8,kI,w5⟩
    have hs1:=i0 sh₁ k4;rw[map_zero,map_add,(I a).2.1,(A b).2.1] at hs1
    have kd:(aw 0 b).coeff 0=0:=by
-    have:=i0 (fun z=>(aw 0 z).coeff 0) hs1;rw[map_zero,coeff_zero] at this
-    rw[map_add,(I (sh₁ a)).1,map_add,(A (sh₁ b)).1,add_zero] at this
+    have:=i0 (·.coeff 0) (i0 (aw 0) hs1);dsimp only at this;rw[(aw 0).map_zero,coeff_zero] at this
+    rw[(aw 0).map_add,(I (sh₁ a)).1,(aw 0).map_add,(A (sh₁ b)).1,add_zero] at this
     have h1:aw 0 (ao R M (C ((aw 0 b).coeff 0))) =C ((aw 0 b).coeff 0):=aJ 0 _
     rw[h1,coeff_add,Polynomial.coeff_mul_X_zero,zero_add,Polynomial.coeff_C_zero] at this;exact this
    rw[kd,map_zero,map_zero,zero_add] at hs1
@@ -8683,7 +8683,7 @@ private lemma cT (R : Type u) [gS R] [IsDedekindDomain R] :
  gD R 1:=by
  classical
  have q:∀(ι:Type u) (N:gM R (ι →₀ R)),gB R N :=fun ι N=>by
-   let r:=@WellOrderingRel ι;let lt:=r;have hwf:IsWellFounded ι lt:=inferInstanceAs (_ r)
+   let r:=@WellOrderingRel ι;let lt:=r;have hwf:IsWellFounded ι WellOrderingRel:=inferInstance
    have htri:Std.Trichotomous r:=inferInstance;have htrans:IsTrans ι r:=inferInstance
    let T:ι->gM R (ι →₀ R):=fun i =>
     {

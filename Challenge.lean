@@ -5,6 +5,7 @@ public import Mathlib.Algebra.RingQuot
 public import Mathlib.RingTheory.DedekindDomain.Ideal.Basic
 public import Mathlib.RingTheory.Smooth.Basic
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.RingTheory.Flat.TorsionFree
 
 @[expose] public section

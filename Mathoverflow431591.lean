@@ -640,7 +640,7 @@ open Module (Basis FinitePresentation Flat Free Projective compHom projective_li
 open MulEquiv (isField)
 open MulOpposite (op op_add op_inj op_mul op_one op_unop op_zero unop unop_add unop_injective
   unop_mul unop_neg unop_op unop_zero)
-open MvPolynomial (C_1 aeval_X coeff_X coeff_monomial coeff_mul coeff_one coeff_zero eval
+open MvPolynomial (C_1 aeval_X coeff_X coeff_monomial coeff_mul coeff_one coeff_sum eval
   eval_monomial finSuccEquiv isEmptyAlgEquiv monomial monomial_eq monomial_mul monomial_pow
   monomial_zero support_sum)
 open Nat (le_succ lt_succ_of_le lt_succ_self mod_lt pow_pos succ_ne_zero zero_le zero_lt_succ
@@ -4972,11 +4972,11 @@ private lemma fE {R M : Type u} [gS R] [gq M] [gr R M]
   rw[k,h,zero_tmul]
  rcases(E z).1 G with⟨w,hw⟩
  have b:∃(l:ℕ) (u:Fin l->K) (y:Fin l->M),w=∑ O,tmul R (y O) (u O):=by
-  induction w using TensorProduct.induction_on; · exact⟨0,elim0,elim0,by simp⟩
+  clear hw;induction w using TensorProduct.induction_on; · exact⟨0,elim0,elim0,by simp⟩
   · next m u=>exact⟨1,fun _=>u,fun _=>m,by simp⟩
   · next _ _ ih1 ih2=>rcases ih1,ih2 with⟨⟨e,o,f,rfl⟩,⟨D,B,s,rfl⟩⟩
-  refine⟨e+D,addCases o B,addCases f s,?_⟩
-  rw[sum_univ_add];simp
+                      refine⟨e+D,addCases o B,addCases f s,?_⟩
+                      rw[sum_univ_add];simp
  rcases b with⟨l,u,y,rfl⟩
  refine⟨l,fun O j=>(u O).1 j,y,fun O=>(u O).2,fun j=>?_⟩
  let A:gU R M (Fin q->R) →ₗ[R] M :=TensorProduct.lift
@@ -6375,7 +6375,7 @@ private lemma bS {k : Type u} [gS k] {d : ℕ}
  have heq:monomialEndo k A p=∑ β∈p.support,monomial (g β) (p.coeff β):=by
   conv_lhs=>rw[p.as_sum,map_sum]
   exact sum_congr rfl fun β _=>aQ k A β (p.coeff β)
- have e:=i0 (·.coeff (g α)) (heq.symm.trans l);rw[coeff_zero,MvPolynomial.coeff_sum] at e
+ have e:=i0 (·.coeff (g α)) (heq.symm.trans l);rw[MvPolynomial.coeff_zero,coeff_sum] at e
  by_cases b:α∈p.support
  · rw[sum_eq_single α (fun β _ c=>by
     rw[coeff_monomial,if_neg (fun h=>c (a h))])
@@ -7725,8 +7725,8 @@ private lemma fx (k : Type u) [h4 k] :
    rcases ih (sh₂ a) (sh₂ b) (P ha).2 (P hb).2 kT with⟨w8,kI,w5⟩
    have hs1:=i0 sh₁ k4;rw[map_zero,map_add,(I a).2.1,(A b).2.1] at hs1
    have kd:(aw 0 b).coeff 0=0:=by
-    have:=i0 (fun z=>(aw 0 z).coeff 0) hs1
-    rw[map_zero,map_add,(I (sh₁ a)).1,map_add,(A (sh₁ b)).1,add_zero] at this
+    have:=i0 (fun z=>(aw 0 z).coeff 0) hs1;rw[map_zero,coeff_zero] at this
+    rw[map_add,(I (sh₁ a)).1,map_add,(A (sh₁ b)).1,add_zero] at this
     have h1:aw 0 (ao R M (C ((aw 0 b).coeff 0))) =C ((aw 0 b).coeff 0):=aJ 0 _
     rw[h1,coeff_add,Polynomial.coeff_mul_X_zero,zero_add,Polynomial.coeff_C_zero] at this;exact this
    rw[kd,map_zero,map_zero,zero_add] at hs1
@@ -8683,8 +8683,8 @@ private lemma cT (R : Type u) [gS R] [IsDedekindDomain R] :
  gD R 1:=by
  classical
  have q:∀(ι:Type u) (N:gM R (ι →₀ R)),gB R N :=fun ι N=>by
-   let lt:ι->ι->Prop:=WellOrderingRel;have hwf:IsWellFounded ι lt:=inferInstance
-   have htri:Std.Trichotomous lt:=inferInstance;have htrans:IsTrans ι lt:=inferInstance
+   let r:=@WellOrderingRel ι;let lt:=r;have hwf:IsWellFounded ι lt:=inferInstanceAs (_ r)
+   have htri:Std.Trichotomous r:=inferInstance;have htrans:IsTrans ι r:=inferInstance
    let T:ι->gM R (ι →₀ R):=fun i =>
     {
      carrier:={x∈N | ∀ j,lt i j->x j=0},

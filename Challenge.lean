@@ -10,6 +10,8 @@ import Mathlib.RingTheory.Flat.TorsionFree
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 namespace Mathoverflow431591
 
 universe u

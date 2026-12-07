@@ -640,9 +640,9 @@ open Module (Basis FinitePresentation Flat Free Projective compHom projective_li
 open MulEquiv (isField)
 open MulOpposite (op op_add op_inj op_mul op_one op_unop op_zero unop unop_add unop_injective
   unop_mul unop_neg unop_op unop_zero)
-open MvPolynomial (C_1 aeval_X coeff coeff_X coeff_monomial coeff_mul coeff_one eval eval_monomial
-  finSuccEquiv isEmptyAlgEquiv monomial monomial_eq monomial_mul monomial_pow monomial_zero
-  support_sum)
+open MvPolynomial (C_1 aeval_X coeff_X coeff_monomial coeff_mul coeff_one coeff_zero eval
+  eval_monomial finSuccEquiv isEmptyAlgEquiv monomial monomial_eq monomial_mul monomial_pow
+  monomial_zero support_sum)
 open Nat (le_succ lt_succ_of_le lt_succ_self mod_lt pow_pos succ_ne_zero zero_le zero_lt_succ
   zero_ne_add_one)
 open Polynomial (C C_mul_X_pow_eq_monomial X X_ne_zero X_pow_eq_monomial coeff_C coeff_C_mul
@@ -3538,13 +3538,13 @@ private def eN (A B : Type u) :
  invFun p:=p.1.mapDomain Sum.inl+p.2.mapDomain inr
  left_inv f:=by
   ext x;rcases x with a | b
-  · simp[Finsupp.mapDomain_apply Sum.inl_injective,Finsupp.mapDomain_of_notMem_range]
-  · simp[Finsupp.mapDomain_apply Sum.inr_injective,Finsupp.mapDomain_of_notMem_range]
+  · simp[Finsupp.mapDomain_apply_of_injective Sum.inl_injective,Finsupp.mapDomain_of_notMem_range]
+  · simp[Finsupp.mapDomain_apply_of_injective Sum.inr_injective,Finsupp.mapDomain_of_notMem_range]
  right_inv p:=by
   rcases p with⟨c,d⟩
   apply Prod.ext <;> ext x <;>
-   simp[Finsupp.mapDomain_apply Sum.inl_injective,Finsupp.mapDomain_apply Sum.inr_injective,
-    Finsupp.mapDomain_of_notMem_range]
+   simp[Finsupp.mapDomain_apply_of_injective Sum.inl_injective,Finsupp.mapDomain_of_notMem_range,
+    Finsupp.mapDomain_apply_of_injective Sum.inr_injective]
  map_add' f g:=by apply Prod.ext <;> ext x <;> simp
 private def eU (T : Type u) [Ring T] :
  gO T (ULift.{u} ℕ) ≃+* gs T:=by
@@ -4247,11 +4247,11 @@ private lemma c5 (R M : Type u) [gS R] [gq M] [gr R M] :
   exact⟨⟨⟨p,invF,fun z=>hZ (aq (g₁:=invF.comp p) (g₂:=AddMonoidHom.id _) fun n m=>by
      change invF (p (gv R n m))=gv R n m;have B:p (gv R n m)=n ⊗ₜ[R] m:=b0 R _ _ n m
      rw[B];exact TensorProduct.lift.tmul (f':=i) n m) z,
-   fun z=>by induction z using TensorProduct.induction_on with | zero=>rw[map_zero,map_zero]
-    | tmul n m=>
-     have v:invF (n ⊗ₜ[R] m)=gv R n m :=TensorProduct.lift.tmul (f':=i) n m
-     rw[v];exact b0 R _ _ n m
-    | add x y G E=>rw[map_add,map_add,G,E]⟩,
+   fun z=>by
+    induction z using TensorProduct.induction_on
+    · rw[map_zero,map_zero]
+    · next n m=>exact(congrArg p (TensorProduct.lift.tmul (f':=i) n m)).trans (b0 R _ _ n m)
+    · next x y G E=>rw[map_add,map_add,G,E]⟩,
    map_add p⟩,fun n m=>show p (gv R n m)=n ⊗ₜ[R] m from b0 R _ _ n m,
    fun n m=>TensorProduct.lift.tmul (f':=i) n m⟩
  let c (N:Type u) [gq N] [gr R N]:=Classical.choose (o N)
@@ -4972,9 +4972,9 @@ private lemma fE {R M : Type u} [gS R] [gq M] [gr R M]
   rw[k,h,zero_tmul]
  rcases(E z).1 G with⟨w,hw⟩
  have b:∃(l:ℕ) (u:Fin l->K) (y:Fin l->M),w=∑ O,tmul R (y O) (u O):=by
-  induction w using TensorProduct.induction_on with | zero=>exact⟨0,elim0,elim0,by simp⟩
-   | tmul m u=>exact⟨1,fun _=>u,fun _=>m,by simp⟩
-   | add _ _ ih1 ih2=>rcases ih1,ih2 with⟨⟨e,o,f,rfl⟩,⟨D,B,s,rfl⟩⟩
+  induction w using TensorProduct.induction_on; · exact⟨0,elim0,elim0,by simp⟩
+  · next m u=>exact⟨1,fun _=>u,fun _=>m,by simp⟩
+  · next _ _ ih1 ih2=>rcases ih1,ih2 with⟨⟨e,o,f,rfl⟩,⟨D,B,s,rfl⟩⟩
   refine⟨e+D,addCases o B,addCases f s,?_⟩
   rw[sum_univ_add];simp
  rcases b with⟨l,u,y,rfl⟩
@@ -6375,7 +6375,7 @@ private lemma bS {k : Type u} [gS k] {d : ℕ}
  have heq:monomialEndo k A p=∑ β∈p.support,monomial (g β) (p.coeff β):=by
   conv_lhs=>rw[p.as_sum,map_sum]
   exact sum_congr rfl fun β _=>aQ k A β (p.coeff β)
- have e:=i0 (coeff (g α)) (heq.symm.trans l);rw[MvPolynomial.coeff_zero,MvPolynomial.coeff_sum] at e
+ have e:=i0 (·.coeff (g α)) (heq.symm.trans l);rw[coeff_zero,MvPolynomial.coeff_sum] at e
  by_cases b:α∈p.support
  · rw[sum_eq_single α (fun β _ c=>by
     rw[coeff_monomial,if_neg (fun h=>c (a h))])
@@ -6388,9 +6388,9 @@ private lemma cR {d : ℕ} (α β : Fin d →₀ ℕ) :
  refine⟨fun⟨q,b⟩=>?_,fun c=>⟨monomial (β-α) 1,by
   rw[monomial_mul,mul_one,add_tsub_cancel_of_le c]⟩⟩
  have f:q≠0:=fun e=>by
-  rw[e,mul_zero] at b;have a:=i0 (coeff β) b
+  rw[e,mul_zero] at b;have a:=i0 (·.coeff β) b
   simp only[coeff_monomial,↓reduceIte,MvPolynomial.coeff_zero] at a;exact one_ne_zero a
- have a:=i0 (coeff β) b;rw[coeff_monomial,if_pos rfl,MvPolynomial.coeff_monomial_mul'] at a
+ have a:=i0 (·.coeff β) b;rw[coeff_monomial,if_pos rfl,MvPolynomial.coeff_monomial_mul'] at a
  split_ifs at a with h
  · exact h
  · exact False.elim (one_ne_zero a)
@@ -6400,9 +6400,9 @@ private lemma dP {d : ℕ} {c : gH (Fin d) a7}
  classical
  rcases h with⟨q,T⟩
  have k3:c≠0:=fun h0=>one_ne_zero (α:=a7) (by
-  rw[h0,zero_mul] at T;simpa using i0 (coeff α) T)
+  rw[h0,zero_mul] at T;simpa using i0 (·.coeff α) T)
  have k4:q≠0:=fun h0=>one_ne_zero (α:=a7) (by
-  rw[h0,mul_zero] at T;simpa using i0 (coeff α) T)
+  rw[h0,mul_zero] at T;simpa using i0 (·.coeff α) T)
  let toLex:(Fin d →₀ ℕ)->Lex (Fin d->ℕ):=fun f=>toLex (f:Fin d->ℕ)
  let k5:Lex (Fin d->ℕ)->(Fin d →₀ ℕ):=fun f=>equivFunOnFinite.symm (ofLex f)
  have r:Injective toLex:=fun e b h=>i8 (congrFun h)
@@ -6487,7 +6487,7 @@ private lemma eW {k : Type u} [h4 k] {d : ℕ} (α β : Fin d →₀ ℕ) :
   rcases dP hcb with⟨γ',u',_,hγ'β,heq⟩
   have hγeq:e=γ':=by
    by_contra a
-   have b:=i0 (coeff e) heq
+   have b:=i0 (·.coeff e) heq
    rw[coeff_monomial,if_pos rfl,coeff_monomial,if_neg (Ne.symm a)] at b;exact hu b
   exact⟨monomial (α⊓β-e) u⁻¹,by
    rw[monomial_mul,mul_inv_cancel₀ hu,add_tsub_cancel_of_le (le_inf hγα (hγeq▸hγ'β))]⟩⟩
@@ -6501,7 +6501,7 @@ private lemma eX {k : Type u} [h4 k] {d : ℕ} {j₁ j₂ : Fin d} (o : j₁ ≠
    rcases dP B with⟨v,_,_,g,r⟩
    have l:j=v:=by
     by_contra z
-    have e:=i0 (coeff j) r
+    have e:=i0 (·.coeff j) r
     rw[coeff_monomial,if_pos rfl,coeff_monomial,if_neg (Ne.symm z)] at e;exact w e
    have b:j=0:=i8 fun i=>by
     by_cases hi:i=j₁
@@ -6529,7 +6529,7 @@ private lemma dz {d : ℕ} (A : Matrix (Fin d) (Fin d) ℕ) :
       have hz:(equivFunOnFinite.symm fun _:Fin d=>(0:ℕ))=0 :=i8 fun _=>rfl;rw[hz];rfl
      rw[O,sub_self]
     have k7:(MvPolynomial.X j:R)=1:=sub_eq_zero.1 (k2 heq)
-    have hc:=i0 (coeff (Finsupp.single j 1)) k7
+    have hc:=i0 (·.coeff (Finsupp.single j 1)) k7
     rw[coeff_X,coeff_one,if_neg (Finsupp.single_ne_zero.2 one_ne_zero).symm] at hc
     rw[if_pos rfl] at hc;exact one_ne_zero hc
    have I:∀(i c k:Fin d),1≤A i c->1≤A i k->c=k:=by
@@ -8374,10 +8374,10 @@ private lemma cS {R : Type u} [gS R] [IsNoetherianRing R]
   let U:gU S A R →ₗ[A] B :={
     toFun:=TensorProduct.lift Q,
     map_add':=map_add _,
-    map_smul':=fun a z=>by induction z using TensorProduct.induction_on with
-     | zero=>rw[smul_zero,map_zero,smul_zero] | tmul x r=>
-      change ι (a*x)*single 0 (aG 0 r) =ι a*(ι x*single 0 (aG 0 r));rw[map_mul,mul_assoc]
-     | add u v hu hv=>rw[smul_add,map_add,map_add,smul_add,hu,hv]}
+    map_smul':=fun a z=>by induction z using TensorProduct.induction_on
+                           · rw[smul_zero,map_zero,smul_zero]
+                           · next x r=>show ι (a*x)*_=ι a*(ι x*_);rw[map_mul,mul_assoc]
+                           · next u v hu hv=>rw[smul_add,map_add,map_add,smul_add,hu,hv]}
   let g:(J →₀ ℕ)->au R σ →+ gU S A R:=fun α =>
    ⟨⟨fun u=>liftAddHom (fun m =>
     ⟨⟨fun r =>
@@ -8415,8 +8415,8 @@ private lemma cS {R : Type u} [gS R] [IsNoetherianRing R]
      rw[K,map_add,add_mul,map_add];exact(i1 (· + ·) F o).trans (add_tmul _ _ r).symm
     | single m s=>exact k2 α m s r
   have k6:LeftInverse f U:=fun z =>
-   by induction z using TensorProduct.induction_on with | zero=>rw[map_zero,map_zero]
-    | tmul x r=>exact I x r | add u v hu hv=>rw[map_add,map_add,hu,hv]
+   by induction z using TensorProduct.induction_on; · rw[map_zero,map_zero]
+      all_goals first | (next x r=>exact I x r) | (next _ _ hu hv=>rw[map_add,map_add,hu,hv])
   have k7:RightInverse f U:=fun z=>by
    induction z using AddMonoidAlgebra.induction_linear with
    | zero=>exact map_zero U

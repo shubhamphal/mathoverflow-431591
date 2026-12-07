@@ -8683,7 +8683,7 @@ private lemma cT (R : Type u) [gS R] [IsDedekindDomain R] :
  gD R 1:=by
  classical
  have q:∀(ι:Type u) (N:gM R (ι →₀ R)),gB R N :=fun ι N=>by
-   let r:=@WellOrderingRel ι;let lt:=r;have hwf:=(inferInstance:IsWellOrder ι r).toIsWellFounded
+   let r:=@WellOrderingRel ι;let lt:=r;have hwf:IsWellFounded ι r:=⟨(IsWellOrder.wf:WellFounded r)⟩
    have htri:Std.Trichotomous r:=inferInstance;have htrans:IsTrans ι r:=inferInstance
    let T:ι->gM R (ι →₀ R):=fun i =>
     {
